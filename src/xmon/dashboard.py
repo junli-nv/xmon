@@ -2,19 +2,19 @@
 from collections import defaultdict
 from .canvas import Canvas
 from .charts import chart, legend
-from .history import DEFAULT, GPU_VIEWS, KEYS, PANELS, History, layout
+from .history import DEFAULT, DEFAULT_WINDOW, GPU_VIEWS, HISTORY_SECONDS, KEYS, MIN_WINDOW, PANELS, History, layout
 from .processes import process_panel
 
 
 class Dashboard:
-    def __init__(self, panels=None):
+    def __init__(self, panels=None, *, window=DEFAULT_WINDOW):
         self.enabled = set(DEFAULT if panels is None else panels)
         self.history = History()
         self.sample = None
         self.page, self.focus, self.expanded = 0, "gpu", None
         self.device_page = defaultdict(int)
         self.metric_views = {}
-        self.window, self.scope = 60, "logical"
+        self.window, self.scope = window, "logical"
         self.nvlink_mode = "node"
         self.frozen_end, self.help = None, False
         self.sort, self.process_offset = "cpu", 0
@@ -98,9 +98,9 @@ class Dashboard:
         elif key in ("[", "]"):
             self.device_page[self.focus] += 1 if key == "]" else -1
         elif key in ("+", "="):
-            self.window = max(10, self.window//2)
+            self.window = max(MIN_WINDOW, self.window//2)
         elif key == "-":
-            self.window = min(600, self.window*2)
+            self.window = min(HISTORY_SECONDS, self.window*2)
         elif key == "s" and self.focus in GPU_VIEWS:
             choices = [None, *(view for view, _ in GPU_VIEWS[self.focus])]
             current = self.metric_views.get(self.focus)
@@ -167,7 +167,8 @@ class Dashboard:
                 "d disk I/O  t process table  j GPU errors  s next metric (focused)",
                 "Tab selects a panel; Enter expands/restores only that panel.",
                 "PgUp/PgDn changes dashboard page; [ ] changes device page.",
-                "+ / - zooms the shared time window, from 10 to 600 seconds.",
+                f"+ / - zooms the shared time window, from {MIN_WINDOW} to {HISTORY_SECONDS}s."
+                " Set the initial window with --window 5m.",
                 "p switches RDMA scope. b cycles NVLink node/GPU/link/errors.",
                 "C / M sorts process table by CPU / RSS; arrows scroll.",
                 "Space freezes display only; collection/recording continue.",

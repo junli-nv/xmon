@@ -3,6 +3,8 @@ from collections import defaultdict, deque
 import re
 from .dcgm import nvlink_totals
 
+DEFAULT_WINDOW, MIN_WINDOW, HISTORY_SECONDS = 60, 10, 600
+
 PANELS = {
     "gpu": ("GPU utilization", "%", 100),
     "vram": ("GPU memory", "GiB", None),
@@ -146,13 +148,13 @@ class History:
             for key, series in list(values.items()):
                 if (panel, key) not in found:
                     series.append((at, None))
-                while len(series) > 1 and series[1][0] < at - 600:
+                while len(series) > 1 and series[1][0] < at - HISTORY_SECONDS:
                     series.popleft()
                 if not any(value is not None for _, value in series) and (panel, key) not in found and key[0] not in self.gpus:
                     del values[key]
                     self.meta[panel].pop(key, None)
 
-    def series(self, panel, window=60, end=None, scope="logical", nvlink_mode="node"):
+    def series(self, panel, window=DEFAULT_WINDOW, end=None, scope="logical", nvlink_mode="node"):
         key = "rdma-" + scope if panel == "rdma" else panel
         if panel == "nvlink":
             key = "nvlink-"+nvlink_mode

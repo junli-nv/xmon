@@ -4,12 +4,13 @@ import sys
 import time
 from .canvas import clean
 from .dashboard import Dashboard
+from .history import DEFAULT_WINDOW
 
 
 class Display:
-    def __init__(self, plain=False, panels=None):
+    def __init__(self, plain=False, panels=None, *, window=DEFAULT_WINDOW):
         self.screen = None
-        self.dashboard = Dashboard(panels)
+        self.dashboard = Dashboard(panels, window=window)
         if not plain and sys.stdout.isatty() and sys.stdin.isatty() and os.getenv("TERM") != "dumb":
             import curses
             self.curses = curses

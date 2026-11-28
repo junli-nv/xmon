@@ -2,12 +2,13 @@
 import argparse
 from contextlib import ExitStack
 import math
+import re
 import sys
 import time
 from . import __version__
 from .recording import private_output, samples, write_sample
 from .ui import Display
-from .history import DEFAULT, PANELS
+from .history import DEFAULT, DEFAULT_WINDOW, HISTORY_SECONDS, MIN_WINDOW, PANELS
 
 
 def positive(value):
@@ -15,6 +16,17 @@ def positive(value):
     if not math.isfinite(result) or result <= 0:
         raise argparse.ArgumentTypeError("must be finite and positive")
     return result
+
+
+def time_window(value):
+    match = re.fullmatch(r"([0-9]{1,3})([sm]?)", value)
+    if match:
+        amount, unit = match.groups()
+        seconds = int(amount) * (60 if unit == "m" else 1)
+        if MIN_WINDOW <= seconds <= HISTORY_SECONDS:
+            return seconds
+    raise argparse.ArgumentTypeError(
+        f"expected a window of {MIN_WINDOW}s to {HISTORY_SECONDS}s (e.g. 90s or 5m)")
 
 
 def panel_list(value):
@@ -32,10 +44,12 @@ def debug_flag(parser):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Examples\n  xmon\n  xmon --save run.jsonl.gz\n  xmon --gpu-advanced --panels gpu,vram,rdma,power,temperature,tensor,nvlink\n  xmon --panels gpu,vram,rdma,top\n  xmon --panels gpu,clock\n  xmon -x --interval 2 --count 300 --save run.jsonl\n  xmon replay run.jsonl\n  xmon export run.jsonl -o report.html")
+        epilog="Examples\n  xmon\n  xmon --window 5m\n  xmon --save run.jsonl.gz\n  xmon --gpu-advanced --panels gpu,vram,rdma,power,temperature,tensor,nvlink\n  xmon --panels gpu,vram,rdma,top\n  xmon --panels gpu,clock\n  xmon -x --interval 2 --count 300 --save run.jsonl\n  xmon replay run.jsonl\n  xmon export run.jsonl -o report.html")
     debug_flag(p)
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--interval", type=positive, default=1, help="seconds between samples (default 1)")
+    p.add_argument("--window", type=time_window, default=DEFAULT_WINDOW,
+                   help=f"initial trend window (e.g. 5m; default {DEFAULT_WINDOW}s)")
     p.add_argument("--count", type=int, help="stop after this many samples")
     p.add_argument("--save", help="record JSONL or .jsonl.gz; refuse overwrite")
     p.add_argument("--plain", action="store_true", help="plain text instead of interactive screen")
@@ -48,11 +62,13 @@ def parser():
     sub = p.add_subparsers(dest="action")
     replay = sub.add_parser("replay", description="Replay a recording without accessing hardware.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Examples\n  xmon replay run.jsonl\n  xmon replay run.jsonl.gz --speed 10 -x\n  xmon replay run.jsonl --plain")
+        epilog="Examples\n  xmon replay run.jsonl\n  xmon replay run.jsonl.gz --speed 10 -x\n  xmon replay run.jsonl --window 5m --plain")
     debug_flag(replay)
     replay.add_argument("file")
     replay.add_argument("--panels", type=panel_list, default=argparse.SUPPRESS,
                         help="initial visible panels; same names as live mode")
+    replay.add_argument("--window", type=time_window, default=argparse.SUPPRESS,
+                        help="initial trend window (e.g. 5m)")
     replay.add_argument("--speed", type=positive, default=1, help="playback speed multiplier")
     replay.add_argument("--plain", action="store_true", default=argparse.SUPPRESS)
     export = sub.add_parser("export", description="Create a self-contained HTML report or NMON Visualizer JSON.",
@@ -96,7 +112,7 @@ def main(argv=None):
             return 0
         with ExitStack() as stack:
             output = stack.enter_context(private_output(args.save)) if args.save else None
-            display = Display(args.plain, panels=args.panels)
+            display = Display(args.plain, panels=args.panels, window=args.window)
             stack.callback(display.close)
             if args.action == "replay":
                 iterator = iter(samples(args.file))

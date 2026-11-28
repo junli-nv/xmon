@@ -1,6 +1,6 @@
 """Readable chart panels with a shared scale for comparable devices."""
 import math
-from .history import GPU_VIEWS, PANELS
+from .history import DEFAULT_WINDOW, GPU_VIEWS, PANELS
 
 
 def nice(value):
@@ -42,7 +42,7 @@ def legend(group, unit, compact=False, *, average=False):
             if cap else f"{name} {value:.1f}{unit}")
 
 
-def chart(canvas, panel, rect, history, window=60, end=None, device_page=0,
+def chart(canvas, panel, rect, history, window=DEFAULT_WINDOW, end=None, device_page=0,
           focus=False, scope="logical", nvlink_mode="node", metric_view=None):
     x, y, width, height = rect
     title, unit, fixed = PANELS[panel]

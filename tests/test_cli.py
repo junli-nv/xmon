@@ -29,6 +29,16 @@ class CLITests(unittest.TestCase):
         for argv in (["-x", "replay", "f"], ["replay", "f", "-x"]):
             self.assertTrue(root.parse_args(argv).debug)
 
+    def test_initial_trend_window_in_live_and_replay(self):
+        parser = cli.parser()
+        self.assertEqual(parser.parse_args([]).window, 60)
+        self.assertEqual(parser.parse_args(["--window", "5m"]).window, 300)
+        self.assertEqual(parser.parse_args(["replay", "f", "--window", "90s"]).window, 90)
+        self.assertEqual(parser.parse_args(["--window", "10m", "replay", "f"]).window, 600)
+        for value in ("9s", "601", "11m", "2h", "-1", "nan"):
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                parser.parse_args(["--window", value])
+
     def test_invalid_intervals_fail_before_operations(self):
         for value in ("0", "-1", "nan", "inf"):
             with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
@@ -59,7 +69,7 @@ class CLITests(unittest.TestCase):
         before = termios.tcgetattr(slave)
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 120, 0, 0))
         root = Path(__file__).resolve().parents[1]
-        process = subprocess.Popen([sys.executable, str(root / "xmon"), "--interval", ".1", "--count", "3"],
+        process = subprocess.Popen([sys.executable, str(root / "xmon"), "--interval", ".1", "--count", "3", "--window", "5m"],
             stdin=slave, stdout=slave, stderr=slave, env=dict(os.environ, TERM="xterm-256color"))
         output, deadline, sent = b"", time.monotonic()+6, False
         try:
@@ -72,6 +82,7 @@ class CLITests(unittest.TestCase):
             self.assertEqual(process.wait(timeout=2), 0, output.decode(errors="replace"))
             self.assertNotIn(b"Traceback", output)
             self.assertIn(b"xmon", output)
+            self.assertIn(b"300s", output)
             self.assertEqual(termios.tcgetattr(slave), before)
         finally:
             if process.poll() is None:

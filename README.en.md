@@ -76,12 +76,15 @@ page when all enabled panels do not fit. At 80x24, GPU utilization and RDMA
 have priority on page one; GPU memory remains enabled on the next page.
 120x40 or larger is recommended. `[` / `]` pages devices within the focused
 chart. The logical IB/RoCE view shows active ports first, ordered by reported link speed. Page capacity depends on chart dimensions and legend length. Use `[` / `]` to see additional ports.
-`+` / `-` zooms the shared time window from 10 to 600 seconds.
+The shared trend window starts at 60 seconds. Press `-` to see more history or `+` to zoom in.
+The range is 10 seconds to 10 minutes. To start with five minutes, run `./xmon --window 5m`
+or `./xmon replay run.jsonl.gz --window 5m`.
 `p` switches logical RDMA and physical PF views; they are never summed.
 `a` restores default panels, `?` shows keys, `q` quits.
 
 Space freezes display only; collection and recording continue.
-History retains at most 2048 points per trace within the last 600 seconds.
+History fills as samples arrive and retains at most 2048 points per trace within the last 10 minutes.
+Use `--save run.jsonl.gz` to record a longer run.
 Pipes and `--plain` use compact text summaries without control sequences.
 
 `t` enables a top-like process panel: PID, name, user, interval CPU percentage
