@@ -66,3 +66,5 @@ Gb/s, OS networking to Mb/s and disk throughput to MiB/s. Native metric
 units and values remain unchanged.
 
 [GPU coverage / 覆盖清单](GPU-COVERAGE.en.md): DCGM units, explicit profiling, node totals and remaining fields.
+
+IB/RoCE axes and all port legends consistently use Gb/s with one shared window scale across ports and RX/TX. Small nonzero rates use plain decimals such as 0.00002, never scientific notation or misleading 0.0. Logical/physical views, paging, freeze and replay agree; native rates remain B/s.

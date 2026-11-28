@@ -10,6 +10,16 @@ def nice(value):
     return next(n*power for n in (1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10) if n*power >= value)
 
 
+
+def decimal_number(value):
+    """Plain decimal with enough places for small nonzero Gb/s values."""
+    if value == 0:
+        return "0"
+    places = min(15, max(0, 2-math.floor(math.log10(abs(value)))))
+    text = f"{value:.{places}f}"
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
 def short(name, width=15):
     return name if len(name) <= width else name[:width-7] + "~" + name[-6:]
 
@@ -25,7 +35,7 @@ def legend(group, unit, compact=False):
         values = []
         for series in group:
             value = latest(series)
-            text = "-" if value is None else f"{value:.1f}"
+            text = "-" if value is None else (decimal_number(value) if unit == "Gb/s" else f"{value:.1f}")
             values.append(series["direction"] + " " + text)
         return name + " " + " ".join(values)
     value = latest(first)
@@ -71,15 +81,18 @@ def chart(canvas, panel, rect, history, window=60, end=None, device_page=0,
     if width < 24 or height < 7:
         canvas.put(x+2, y+2, "Enlarge terminal / Enter", limit=width-4)
         return pages
-    px, py, pw, ph = x+8, y+2, width-10, height-legend_rows-5
     plotted = [s for group in groups for s in group]
     maximum = fixed or max((s["capacity"] or 0 for s in series), default=0)
     if not maximum:
         maximum = nice(max((v for s in series for _, v in s["points"] if v is not None), default=0))
+    ticks = [maximum, maximum/2, 0]
+    tick_labels = [decimal_number(value) if panel == "rdma" else f"{value:.3g}" for value in ticks]
+    axis_width = max(6, max(map(len, tick_labels)))
+    px, py, pw, ph = x+axis_width+2, y+2, width-axis_width-4, height-legend_rows-5
     canvas.put(x+2, y+1, unit + (" auto" if not fixed and not any(s["capacity"] for s in plotted) else ""), 8, width-4)
-    for fraction in (0, .5, 1):
+    for fraction, label in zip((0, .5, 1), tick_labels):
         row = py + round(fraction*(ph-1))
-        canvas.put(x+1, row, f"{maximum*(1-fraction):6.3g}", 8, 6)
+        canvas.put(x+1, row, label.rjust(axis_width), 8, axis_width)
         canvas.put(px, row, "┄"*pw, 8)
     edge = history.end if end is None else end
     edge = edge or 0

@@ -160,3 +160,7 @@ is fabricated.
 [Per-GPU preview](docs/previews/nvlink-gpu.svg)
 
 Wide default layout: GPU utilization, used VRAM and GPU power across the top; full-width IB/RoCE below. Extra panels share the lower row with IB: l splits it into IB/NVLink; one more panel makes three lower tiles, at most six per page. Additional companions page below while the GPU row and IB stay visible. Tab/Enter expands a chart; narrow screens paginate. Compact VRAM legends round to whole GiB; expanded legends show one decimal.
+
+IB/RoCE axes and all port legends consistently use Gb/s with one shared window scale across ports and RX/TX. Small nonzero rates use plain decimals such as 0.00002, never scientific notation or misleading 0.0. Logical/physical views, paging, freeze and replay agree; native rates remain B/s.
+
+[低流量预览 / Low-traffic preview](docs/previews/low-bandwidth.svg)

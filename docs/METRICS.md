@@ -62,3 +62,5 @@ mlxconfig 必须明确提供 Default/Current/Next Boot 列才解释当前值。
 - [NMONVisualizer JSON](https://nmonvisualizer.github.io/nmonvisualizer/json.html)
 
 [GPU coverage / 覆盖清单](GPU-COVERAGE.md): DCGM units, explicit profiling, node totals and remaining fields.
+
+IB/RoCE 坐标轴和所有端口图例统一为 Gb/s，所有端口、RX/TX 共用当前窗口刻度。低流量使用足够小数位，如 0.00002 Gb/s，不用科学计数法，也不截成 0.0。逻辑/物理、分页、冻结及回放一致；原始速率仍保存为 B/s。

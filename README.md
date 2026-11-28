@@ -108,3 +108,7 @@ NVLink 默认节点汇总，`b` 切换逐 GPU；RX 实线、TX 虚线，单位�
 [逐 GPU 预览](docs/previews/nvlink-gpu.svg)
 
 宽终端默认上排依次为 GPU 利用率、已用显存、GPU 功耗；下排 IB/RoCE 占满整行。额外面板与 IB 共用下排；按 l 后为 IB/NVLink 两块，再开一个则下排三块，每页最多六块。更多面板在下排分页，上排 GPU 和 IB 保留。Tab/Enter 可放大；小屏保留分页。窄显存图例四舍五入至 GiB 整数，放大后显示一位小数。
+
+IB/RoCE 坐标轴和所有端口图例统一为 Gb/s，所有端口、RX/TX 共用当前窗口刻度。低流量使用足够小数位，如 0.00002 Gb/s，不用科学计数法，也不截成 0.0。逻辑/物理、分页、冻结及回放一致；原始速率仍保存为 B/s。
+
+[低流量预览 / Low-traffic preview](docs/previews/low-bandwidth.svg)

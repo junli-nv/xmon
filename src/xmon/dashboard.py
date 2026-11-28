@@ -152,7 +152,7 @@ class Dashboard:
             grouped = {}
             for item in series:
                 grouped.setdefault(item["entity"], []).append(item)
-            lines.append(PANELS[panel][0] + (" ["+self.scope+"]" if panel == "rdma" else "") + ":")
+            lines.append(PANELS[panel][0] + (" ["+self.scope+"]" if panel == "rdma" else "") + (" (Gb/s)" if panel == "rdma" else "") + ":")
             lines.extend("  " + legend(group, PANELS[panel][1]) for group in grouped.values())
             if not grouped:
                 lines.append("  N/A (no telemetry)")

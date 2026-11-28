@@ -49,3 +49,11 @@ combined.key("l")
 (target / "default-with-nvlink.svg").write_text(combined.frame(160, 48).svg())
 combined.key("h")
 (target / "six-panels.svg").write_text(combined.frame(160, 48).svg())
+
+low = Dashboard(["rdma"])
+for sample in generator():
+    for row in sample["metrics"]:
+        if row["group"] in ("rdma-port", "roce-physical") and row["value"] is not None:
+            row["value"] /= 1e7
+    low.update(sample)
+(target / "low-bandwidth.svg").write_text(low.frame(120, 30).svg())

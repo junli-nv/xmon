@@ -447,10 +447,10 @@
 <text x="12" y="782" fill="#45566c">│</text>
 <text x="1443" y="782" fill="#45566c">│</text>
 <text x="12" y="800" fill="#45566c">│</text>
-<text x="30" y="800" fill="#73baff">mlx5_0:1 RX 217.4 TX 232.4</text>
-<text x="282" y="800" fill="#f18fab">mlx5_1:1 RX 240.2 TX 255.2</text>
-<text x="534" y="800" fill="#9ca7ff">mlx5_2:1 RX 255.6 TX 270.6</text>
-<text x="786" y="800" fill="#f1ca76">mlx5_3:1 RX 259.9 TX 274.9</text>
+<text x="30" y="800" fill="#73baff">mlx5_0:1 RX 217 TX 232</text>
+<text x="246" y="800" fill="#f18fab">mlx5_1:1 RX 240 TX 255</text>
+<text x="462" y="800" fill="#9ca7ff">mlx5_2:1 RX 256 TX 271</text>
+<text x="678" y="800" fill="#f1ca76">mlx5_3:1 RX 260 TX 275</text>
 <text x="1443" y="800" fill="#45566c">│</text>
 <text x="12" y="818" fill="#45566c">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
 <text x="12" y="836" fill="#45566c"> Tab focus  Enter expand  PgUp/Dn pages  [] devices  +/- zoom  p RDMA  b NVLink</text>
