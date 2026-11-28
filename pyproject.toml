@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xmon"
+version = "0.1.0"
+description = "Terminal monitoring and offline analysis for GPU and RDMA hosts"
+requires-python = ">=3.10"
+authors = [{name = "junli-nv", email = "junliz@nvidia.com"}]
+license = {text = "MIT"}
+readme = "README.md"
+dependencies = []
+
+[project.scripts]
+xmon = "xmon.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+xmon = ["report.html"]

@@ -1,0 +1,103 @@
+"""Readable chart panels with a shared scale for comparable devices."""
+import math
+from .history import PANELS
+
+
+def nice(value):
+    if value <= 0:
+        return 1
+    power = 10 ** math.floor(math.log10(value))
+    return next(n*power for n in (1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10) if n*power >= value)
+
+
+def short(name, width=15):
+    return name if len(name) <= width else name[:width-7] + "~" + name[-6:]
+
+
+def latest(series):
+    return series["points"][-1][1] if series["points"] else None
+
+
+def legend(group, unit, compact=False):
+    first = group[0]
+    name = short(first["label"])
+    if first["direction"]:
+        values = []
+        for series in group:
+            value = latest(series)
+            text = "-" if value is None else f"{value:.1f}"
+            values.append(series["direction"] + " " + text)
+        return name + " " + " ".join(values)
+    value = latest(first)
+    if value is None:
+        return name + " N/A"
+    cap = first["capacity"]
+    if cap and compact:
+        return f"{name} {value:.0f}/{cap:.0f} {value/cap*100:.0f}%"
+    return (f"{name} {value:.1f}/{cap:.0f}G {value/cap*100:.0f}%"
+            if cap else f"{name} {value:.1f}{unit}")
+
+
+def chart(canvas, panel, rect, history, window=60, end=None, device_page=0,
+          focus=False, scope="logical", nvlink_mode="node"):
+    x, y, width, height = rect
+    title, unit, fixed = PANELS[panel]
+    if panel == "rdma":
+        title += " [" + scope + "]"
+    if panel == "nvlink":
+        title += " ["+nvlink_mode+"]"
+    series = history.series(panel, window, end, scope, nvlink_mode)
+    grouped = {}
+    for item in series:
+        grouped.setdefault(item["entity"], []).append(item)
+    groups = list(grouped.values())
+    labels = [legend(group, unit, compact=width < 60) for group in groups]
+    column_width = min(max((len(t)+2 for t in labels), default=18), max(18, width-4))
+    columns = max(1, (width-4)//column_width)
+    legend_rows = min(max(1, (len(groups)+columns-1)//columns),
+                      min(4, max(1, (height-5)//3)))
+    per_page = columns * legend_rows
+    if panel in ("rdma", "network", "disk", "nvlink"):
+        per_page = min(4, per_page)
+    pages = max(1, (len(groups)+per_page-1)//per_page)
+    device_page %= pages
+    start = device_page * per_page
+    groups, labels = groups[start:start+per_page], labels[start:start+per_page]
+    legend_rows = max(1, (len(groups)+columns-1)//columns)
+    suffix = f" {window}s"
+    if pages > 1:
+        suffix += f" devices {device_page+1}/{pages}"
+    canvas.box(rect, title + suffix, 1 if focus else 8)
+    if width < 24 or height < 7:
+        canvas.put(x+2, y+2, "Enlarge terminal / Enter", limit=width-4)
+        return pages
+    px, py, pw, ph = x+8, y+2, width-10, height-legend_rows-5
+    plotted = [s for group in groups for s in group]
+    maximum = fixed or max((s["capacity"] or 0 for s in series), default=0)
+    if not maximum:
+        maximum = nice(max((v for s in series for _, v in s["points"] if v is not None), default=0))
+    canvas.put(x+2, y+1, unit + (" auto" if not fixed and not any(s["capacity"] for s in plotted) else ""), 8, width-4)
+    for fraction in (0, .5, 1):
+        row = py + round(fraction*(ph-1))
+        canvas.put(x+1, row, f"{maximum*(1-fraction):6.3g}", 8, 6)
+        canvas.put(px, row, "┄"*pw, 8)
+    edge = history.end if end is None else end
+    edge = edge or 0
+    for item in plotted:
+        canvas.curve((px, py, pw, ph), item["points"], edge-window, edge,
+                     maximum, item["color"], item["direction"] in ("TX", "W"))
+    axis_y = py+ph
+    canvas.put(px, axis_y, f"-{window}s", 8)
+    canvas.put(px+pw//2-3, axis_y, f"-{window//2}s", 8)
+    canvas.put(px+pw-3, axis_y, "now", 8)
+    for i, (group, text) in enumerate(zip(groups, labels)):
+        row, col = divmod(i, columns)
+        canvas.put(x+2+col*column_width, y+height-1-legend_rows+row,
+                   text, group[0]["color"], column_width-1)
+    if not groups:
+        canvas.put(px+1, py+max(0, ph//2), "No telemetry available", 0, pw-2)
+    elif not any(v is not None for s in series for _, v in s["points"]):
+        canvas.put(px+1, py+max(0, ph//2), "Waiting / unavailable (N/A)", 0, pw-2)
+    if any(s["direction"] for s in plotted):
+        canvas.put(x+width-24, y+1, "RX solid / TX dashed", 8, 22)
+    return pages

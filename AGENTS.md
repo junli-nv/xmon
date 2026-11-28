@@ -1,0 +1,24 @@
+# xmon 开发规则
+
+[English](AGENTS.en.md)
+
+- 使用 Bash；运行依赖保持标准库或可选，不绑定 BCM、inventory、nodetools、数据库或服务。
+- 修改采集前先读 docs/METRICS.md，遵循 docs/DEVELOPMENT.md。
+- 默认只读：不得启动 MST、修改配置、清计数器、生成流量、终止其他进程或激活 profiler。
+- 采集器、速率、录制、图表、界面和导出分层；屏幕与录制使用同一快照。
+- 速率使用单调时钟；先做整数差值，再换算。区分首次、重置、缺测和真实零。
+- 保留 GPU UUID 和观察到的 PCI/PF/VF/端口/GID 身份。
+- 不靠接口名、GPU 型号或 VF 存在猜 HWMP/SWMP；不把 Next Boot 当 Current。
+- 不自动相加 PF/VF/物理口或不同优先级的统计。
+- 默认面板为 GPU 利用率、显存、GPU 功耗、IB/RoCE；十二类面板均独立开关。
+- 不得退回平铺指标或逐行相对火花线；验证轴、单位、时间窗、缺测、图例和小屏分页。
+- 进程表只读且按需启用，不读取进程命令行参数。
+- 所有公开解析器支持 -x/--debug；帮助以可解析的典型 Examples 结尾；调试写 stderr。
+- 原始数据为带版本的 JSONL，可选 gzip；文件私有且拒绝覆盖。
+- 不提交凭据、inventory、现场录制或主机身份；演示必须明确使用模拟数据。
+- 中文文档为默认，英文以 .en.md 提供；功能、语义、界面和验收改动同步两种语言。
+- 测试真实行为、单位、缺测、故障隔离与资源清理；夹具不等于现场认证。
+- 发布前运行 PYTHONPATH=src python3 -m unittest discover -s tests -v 与 git diff --check。
+- 提交作者使用 junli-nv <junliz@nvidia.com>；未完成事项保留在双语路线图。
+
+高级 GPU 约束：参见 [覆盖清单](docs/GPU-COVERAGE.md)。仅显式 --gpu-advanced 可启用 DCGM profiling，面板开关不得隐式启用。必须验证 UUID、分别汇总 TX/RX、枚举失败、缺测、过期、子进程清理及十二类面板开关。

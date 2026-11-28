@@ -1,0 +1,81 @@
+[中文（默认）](DEVELOPMENT.md)
+
+# Development and acceptance
+
+Runtime is Python 3.10+ standard library. Linux collectors are separate
+from schema, recording, UI and export. Reuse measurement concepts from the
+author's original gpumon, ibmon and spxmon-snapshot; this implementation
+does not vendor dool, bottom or their source. nmon/bottom inform interaction
+design. Optional driver tools supply readings, not system configuration.
+
+Run:
+```
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+node tests/report_runtime.cjs examples/demo.html
+git diff --check
+```
+
+Tests cover integer precision, actual elapsed time, reset/identity/gaps,
+port 2, current-vs-pending firmware values, renamed HWMP PF/VF and independent
+SWMP PF views, per-device counters, priority-5 PFC, NVML unsupported fields,
+CPU/disk units, recording permissions, interrupted JSONL, export schemas,
+HTML script safety, CLI help/debug, replay timing and real curses PTY cleanup.
+Browser acceptance is opt-in via XMON_BROWSER_TEST=1 and Playwright; CI runs
+this separately. Development dependencies are not runtime dependencies.
+
+Live acceptance initially covers the development headnode's Linux resources,
+ordinary mlx5 RDMA/RoCE counters, recording and offline paths. It has no GPU
+driver. NVML and HWMP/SWMP are fixture-tested, not live-certified on GB300.
+The headnode cannot resolve Chromium's download domain; local HTML JS logic
+checks are not a substitute for the separate CI browser job.
+NMON JSON contract tests do not certify every release of the external GUI.
+Keep site recordings private; publish only explicitly synthetic examples.
+
+Pending: live GPU and HWMP/SWMP workload validation, live DCGM Tensor/NVLink qualification, MIG instances, qualified rail/plane mapping,
+remote orchestration and long-duration soak/performance acceptance.
+
+UI acceptance additionally covers all twelve independent visibility toggles,
+GPU/VRAM/RDMA/power defaults, 80x24/120x30/160x48 pagination, plot bounds, fixed
+GPU scales, eight colors, actual time windows, gaps and frozen chart endpoints.
+Synthetic 8-GPU/8-port recordings and terminal-renderer SVG previews are in
+examples/dashboard.jsonl.gz and docs/previews. Processes are opt-in and
+tested for interval CPU, PID reuse, RSS units and memory sorting.
+
+## Architecture and extension workflow
+
+Collectors (linux.py, gpu.py, rdma.py and topology.py) feed sampler.py.
+core.py owns finite-value validation and identity-aware counter rates.
+Optional processes.py reads interval CPU and RSS without process arguments.
+recording.py persists the same snapshot shown by the UI. Replay must never
+query live hardware. history.py owns time windows and visible-series models;
+canvas.py/charts.py draw terminal cells and axes, dashboard.py owns independent
+toggles/focus/pagination and ui.py handles curses. export.py/report.html produce
+analysis views; they never replace native status/source/topology records.
+
+When adding a metric, establish source, unit, scope, cumulative/gauge semantics
+and unsupported behavior first. Keep device differences in collectors, not UI.
+Subtract integer counters before converting units. Cover warmup, missing
+fields/devices, identity changes, resets and reboot. Add fixture contracts and
+separate live evidence when hardware is available. Update both language
+versions and version the schema when meaning changes.
+
+UI visibility normally does not change recorded data; optional process
+collection is enabled only while its panel is enabled. Default GPU/VRAM/RDMA/power
+plots and all twelve independent toggles are required. Do not revert to a
+flat metric dump or relative per-row sparklines. Test 8 GPUs/8 ports at
+80x24, 120x40 and 160x48, all panels hidden, pagination, expansion, freeze,
+zoom, gaps, scales and legends. Generate previews with
+`PYTHONPATH=src python3 examples/gallery.py`; these use real terminal cells,
+not a separate design mockup.
+
+Help acceptance covers every parser's debug option, final Examples section
+and parseable examples. CI tests Python 3.10, 3.12 and 3.14 and a separate
+opt-in browser job. Development/browser dependencies stay outside runtime.
+
+Every change updates bilingual docs, regression tests and evidence.
+Distinguish implemented, fixture-tested, live-tested and long-duration /
+performance accepted. Never mark unfinished acceptance complete. Keep site
+captures private and publish only synthetic examples. See ROADMAP.en.md for
+current priorities and hardware acceptance still required.
+
+Advanced GPU contract: read [GPU coverage](GPU-COVERAGE.en.md). DCGM profiling requires explicit --gpu-advanced; never enable it through visibility toggles. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all twelve toggles.

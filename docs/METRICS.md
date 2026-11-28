@@ -1,0 +1,64 @@
+# 指标语义与数据格式
+
+[English](METRICS.en.md) · [开发指南](DEVELOPMENT.md)
+
+## 原始快照
+
+`xmon/1` 含 UTC 时间、单调时钟、boot ID、序号、采集耗时、
+metrics、issues、topology 及可选 processes。
+指标含 group/entity/name/unit、value、status、kind、source。
+零有效，缺测为 null。超过 2^53 的累计值仍保留整数精度。
+状态区分 ok、warmup、reset、inactive、unavailable。
+
+速率用实际单调时钟差。计数下降、身份变化、缺测和设备消失使基线失效。
+不猜回绕。优先扩展计数器，切换来源也需重新建立基线。
+进程按 PID 和启动时间识别；100% CPU 表示一个核心，首次或 PID 重用时为缺测。
+
+## 系统与 GPU
+
+- CPU busy 排除 idle 和 iowait，不重复计算 guest。
+- 已用内存为 MemTotal − MemAvailable；磁盘 sector 按 512 字节换算。
+- 普通 netdev 含 IP、bond 和虚拟接口，不能全部称为 RDMA 流量。
+- GPU busy 是存在 kernel 执行的时间占比，不等于 SM occupancy、Tensor 活跃率或 FLOPS。
+- memory busy 是显存访问活动，不是容量使用率；容量与使用量单独保存。
+- NVML 功率由 mW 转为 W；PCIe 保留 NVML 的 KB/s。
+- ECC 区分 volatile 与 aggregate 累计值，不可把非零历史值当作当前新增故障。
+- 不支持的字段保留缺测；当前未枚举 MIG 实例；高级采集必须显式启用。
+- 图表显存用 GiB，IB/RoCE 用 Gb/s，普通网络用 Mb/s，磁盘用 MiB/s。
+
+## IB/RoCE 与 PFC
+
+port_rcv_data/port_xmit_data 的单位为四字节；差值乘 4 后计算 B/s。
+RX/TX 分别使用各自链路速率计算百分比，不能相加为一个“利用率”。
+端口流量不一定是应用的纯 RDMA 字节数。
+port_xmit_wait 保留 ticks 与 ticks/s，不虚构等待百分比。
+
+ethtool 物理口流量单独标注。mlx5 每优先级 pause_duration 使用微秒，
+其每秒速率除以 10000 得到该方向、该优先级的百分比；不能跨优先级相加。
+不假定其他驱动相同字段单位一致。
+历史错误、重传、PFC、ECN/CNP 的非零值不单独证明当前硬件故障。
+
+## HWMP/SWMP
+
+逻辑 workload 接口、VF/PF PCI 关系、GID netdev 和物理 PF 分层保留。
+即使物理 PF 没有独立 RDMA 条目，也枚举其 netdev。
+设备级 hw_counters 只在设备作用域采集一次；VF 和 representor 不是物理口。
+PF、VF、物理口不能自动汇总。
+物理口利用率使用物理 netdev 速率，不能套用聚合 VF 速率。
+物理链路速度和状态变化时重置速率基线。
+
+mlxconfig 必须明确提供 Default/Current/Next Boot 列才解释当前值。
+当前 NUM_OF_PLANES_P1 为正且 LAG_RESOURCE_ALLOCATION 开启才构成 HWPLB 证据。
+待启动值不算生效。多 PF 不能单独证明 SWMP，可能是 uniplane 或普通 SR-IOV。
+接口名、GPU 型号和 PCI function 顺序不能作为 rail/plane 编号依据。
+现场布线、配置生效及逐 plane 流量正确性仍需单独验收。
+
+## 官方依据
+
+- [NVML 利用率](https://docs.nvidia.com/deploy/nvml-api/latest/api/structnvmlUtilization__t.html)
+- [DOCA 计数器](https://networking-docs.nvidia.com/doca/archive/2-8-0/nvidia-doca-telemetry-service-guide)
+- [Spectrum-X 模式](https://docs.nvidia.com/networking/display/kubernetes26100/spectrum-x/spectrum-x-configuration.html)
+- [mlxconfig 当前值](https://networking-docs.nvidia.com/mftswum/4.38.0/mlxconfig-changing-device-configuration-tool)
+- [NMONVisualizer JSON](https://nmonvisualizer.github.io/nmonvisualizer/json.html)
+
+[GPU coverage / 覆盖清单](GPU-COVERAGE.md): DCGM units, explicit profiling, node totals and remaining fields.

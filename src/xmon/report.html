@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>xmon recording</title>
+<style>
+:root{color-scheme:dark}body{background:#101822;color:#dbe7f5;font:15px system-ui;margin:0}
+main{max-width:1400px;margin:auto;padding:28px}h1{color:#76d8b6;margin-bottom:5px}
+select,input,button{background:#203043;color:inherit;border:1px solid #52677f;border-radius:6px;padding:8px;margin:6px}
+canvas{width:100%;height:420px;background:#14202d;border-radius:10px}
+#legend{display:flex;flex-wrap:wrap;gap:15px;margin:14px 0}
+small,summary{color:#9cb0c8}#tip{min-height:24px;white-space:pre-wrap}
+</style><main>
+<h1>xmon <small>offline recording</small></h1><p id="meta"></p>
+<label>Metric <select id="metric"></select></label>
+<label>Entity <select id="entity"><option value="">All</option></select></label><br>
+<label>Start <input type="datetime-local" step="1" id="start"></label>
+<label>End <input type="datetime-local" step="1" id="end"></label>
+<button id="reset">Reset range</button>
+<p><small>Times use your browser timezone. Gaps mean missing data; zero is a real reading.
+Port traffic is not necessarily RDMA-only. PF/VF/physical counters are not summed.</small></p>
+<canvas id="plot" aria-label="Metric history"></canvas><div id="tip"></div><div id="legend"></div>
+<details><summary>Collection issues and coverage</summary><pre id="issues"></pre></details>
+</main><script>
+"use strict";
+const recording=/*XMON_DATA*/null;
+const $=id=>document.getElementById(id), palette=["#69d8b3","#71b9ff","#f3c56a","#ed8cbb","#bba1ff","#f18d72"];
+const key=r=>JSON.stringify([r.group,r.name,r.unit]), choices=new Map();
+for(const s of recording.samples) for(const r of s.metrics) choices.set(key(r),`${r.group} / ${r.name} [${r.unit}]`);
+for(const [value,label] of [...choices].sort((a,b)=>a[1].localeCompare(b[1]))) {
+ const option=document.createElement("option");option.value=value;option.textContent=label;$("metric").append(option);
+}
+$("meta").textContent=`${recording.hostname} · ${recording.samples.length} samples · ${recording.samples[0].timestamp} — ${recording.samples.at(-1).timestamp}`;
+$("issues").textContent=[...new Set(recording.samples.flatMap(s=>s.issues||[]))].join("\n")||"No collector issues recorded. This does not certify end-to-end health.";
+let points=[],series=new Map(),left=70,right=900;
+function entities(){
+ const selected=$("metric").value,names=new Set();
+ for(const s of recording.samples) for(const r of s.metrics) if(key(r)===selected) names.add(r.entity);
+ $("entity").replaceChildren(new Option("All",""));
+ for(const name of [...names].sort()) $("entity").add(new Option(name,name));
+ draw();
+}
+function draw(){
+ const lo=$("start").value?Date.parse($("start").value):-Infinity;
+ const hi=$("end").value?Date.parse($("end").value):Infinity;
+ points=recording.samples.filter(s=>Date.parse(s.timestamp)>=lo&&Date.parse(s.timestamp)<=hi);
+ series=new Map();
+ for(const s of points) for(const r of s.metrics) if(key(r)===$("metric").value&&(!$("entity").value||r.entity===$("entity").value)) series.set(r.entity,[]);
+ let low=0,high=0;
+ for(const s of points){
+  const values=new Map(s.metrics.filter(r=>key(r)===$("metric").value).map(r=>[r.entity,r.value]));
+  for(const [name,ys] of series){const v=values.get(name)??null;ys.push(v);if(v!==null){low=Math.min(low,v);high=Math.max(high,v);}}
+ }
+ if(high===low)high=low+1;
+ const canvas=$("plot"),w=Math.max(320,canvas.clientWidth),h=420,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;
+ const c=canvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);
+ right=w-20;c.font="12px monospace";
+ for(let n=0;n<=4;n++){
+  const y=25+n*80;c.strokeStyle="#2c3d50";c.beginPath();c.moveTo(left,y);c.lineTo(right,y);c.stroke();
+  c.fillStyle="#a9bbcf";c.fillText((high-(high-low)*n/4).toPrecision(4),3,y+4);
+ }
+ const begin=points.length?Date.parse(points[0].timestamp):0,finish=points.length?Date.parse(points.at(-1).timestamp):1;
+ const x=i=>left+(Date.parse(points[i].timestamp)-begin)/(finish-begin||1)*(right-left);
+ $("legend").replaceChildren();let color=0;
+ for(const [name,ys] of series){
+  c.strokeStyle=palette[color++%palette.length];c.lineWidth=1.8;c.beginPath();let connected=false;
+  ys.forEach((v,i)=>{if(v===null){connected=false;return;}const y=345-(v-low)/(high-low)*320;
+   if(connected)c.lineTo(x(i),y);else c.moveTo(x(i),y);connected=true;c.fillStyle=c.strokeStyle;c.fillRect(x(i)-1,y-1,3,3);
+  });c.stroke();
+  const label=document.createElement("span");label.style.color=c.strokeStyle;label.textContent=name;$("legend").append(label);
+ }
+ c.fillStyle="#a9bbcf";c.fillText(points.length?new Date(begin).toLocaleString():"No samples in range",left,385);
+ if(points.length)c.fillText(new Date(finish).toLocaleTimeString(),Math.max(left,right-90),385);
+}
+$("plot").onmousemove=e=>{
+ if(!points.length)return;
+ const ratio=Math.max(0,Math.min(1,(e.offsetX-left)/(right-left)));
+ const target=Date.parse(points[0].timestamp)+ratio*(Date.parse(points.at(-1).timestamp)-Date.parse(points[0].timestamp));
+ let i=0;for(let j=1;j<points.length;j++)if(Math.abs(Date.parse(points[j].timestamp)-target)<Math.abs(Date.parse(points[i].timestamp)-target))i=j;
+ $("tip").textContent=points[i].timestamp+"\n"+[...series].map(([name,ys])=>`${name}: ${ys[i]??"N/A"}`).join(" · ");
+};
+$("metric").onchange=entities;
+for(const id of ["entity","start","end"])$(id).onchange=draw;
+$("reset").onclick=()=>{$("start").value="";$("end").value="";draw();};
+window.addEventListener("resize",draw);entities();
+</script></html>
