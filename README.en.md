@@ -159,4 +159,4 @@ is fabricated.
 [Node preview](docs/previews/nvlink.svg) ·
 [Per-GPU preview](docs/previews/nvlink-gpu.svg)
 
-Wide default layout: GPU utilization, used VRAM and GPU power across the top; full-width IB/RoCE below. Extra panels use additional pages. Tab/Enter expands a chart; narrow screens paginate. Compact VRAM legends round to whole GiB; expanded legends show one decimal.
+Wide default layout: GPU utilization, used VRAM and GPU power across the top; full-width IB/RoCE below. Extra panels share the lower row with IB: l splits it into IB/NVLink; one more panel makes three lower tiles, at most six per page. Additional companions page below while the GPU row and IB stay visible. Tab/Enter expands a chart; narrow screens paginate. Compact VRAM legends round to whole GiB; expanded legends show one decimal.

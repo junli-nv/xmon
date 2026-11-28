@@ -28,3 +28,5 @@ Test small-screen layout, shared axes, units, time windows, gaps and legends.
 Process display is read-only and opt-in; never inspect command-line arguments.
 
 Advanced GPU contract: read [GPU coverage](docs/GPU-COVERAGE.en.md). DCGM profiling requires explicit --gpu-advanced; never enable it through visibility toggles. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all twelve toggles.
+
+Wide composition: at most six tiles per page. Default GPU utilization/used VRAM/power stay above IB. Enabling NVLink or another panel splits the lower row rather than replacing the dashboard; additional panels page only below. Keep the GPU row and IB when paging. Only Enter explicitly expands. Test keyboard-driven models and rendered frames.

@@ -77,3 +77,7 @@ git diff --check
 每次改动同步中英文文档、测试和验收证据；未完成的项目不得直接写“已完成”。
 
 高级 GPU 约束：参见 [覆盖清单](GPU-COVERAGE.md)。仅显式 --gpu-advanced 可启用 DCGM profiling，面板开关不得隐式启用。必须验证 UUID、分别汇总 TX/RX、枚举失败、缺测、过期、子进程清理及十二类面板开关。
+
+宽屏组合布局每页最多六块：默认上排 GPU 利用率/已用显存/功耗，下排 IB。启用 NVLink 等面板须分割下排，不得跳到只有新面板的页面；更多面板仅在下排分页。默认 GPU 三图和 IB 在分页中保留，只有 Enter 可显式放大。必须用按键后的模型与画布回归验证。
+
+首版 `5862446` 的 [GitHub CI](https://github.com/junli-nv/xmon/actions/runs/46154524948) 已通过 Python 3.10/3.12/3.14 和真实 Chromium 测试；新版安装包、模拟录制导出及 headnode 两次最终采集通过。后续六块布局修复本地 45 项中 44 通过、1 项浏览器跳过。GPU/HWMP/SWMP 实机负载仍未验收。

@@ -20,8 +20,7 @@
   attribution against a known workload.
 - [ ] Review real terminals with multiple GPUs/ports: legends, colors, gaps,
   zoom and small-screen controls.
-- [ ] Run real-browser acceptance in CI with Chromium access. JS simulation
-  is not equivalent.
+- [x] [Real Chromium CI acceptance](https://github.com/junli-nv/xmon/actions/runs/46154524948) passed.
 - [ ] Import with a named NMONVisualizer release and record version/screenshots.
 
 Fixtures prove behavior for supplied layouts, not these live qualifications.

@@ -40,3 +40,12 @@ for panel in ("power", "temperature", "tensor", "nvlink"):
     if panel == "nvlink":
         view.key("b")
         (target / "nvlink-gpu.svg").write_text(view.frame(120, 40).svg())
+
+combined = Dashboard()
+for sample in generator():
+    combined.update(sample)
+combined.frame(160, 48)
+combined.key("l")
+(target / "default-with-nvlink.svg").write_text(combined.frame(160, 48).svg())
+combined.key("h")
+(target / "six-panels.svg").write_text(combined.frame(160, 48).svg())

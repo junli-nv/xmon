@@ -125,21 +125,21 @@ def layout(enabled, width, height, page=0, expanded=None):
         return [(expanded, (0, 2, width, max(1, height-5)))], 1, 0
     wide = width >= 110
     if wide and set(DEFAULT).issubset(enabled):
-        extra = set(enabled)-set(DEFAULT)
-        other_pages = layout(extra, width, height)[1] if extra else 0
-        pages = 1+other_pages
+        extra = [p for p in PANELS if p in enabled and p not in DEFAULT]
+        pages = max(1, (len(extra)+1)//2)
         page %= pages
-        if page:
-            panels, _, _ = layout(extra, width, height, page-1)
-            return panels, pages, page
+        companions = extra[page*2:(page+1)*2]
         area = max(1, height-5)
         top = area//2
         result = []
         for column, panel in enumerate(("gpu", "vram", "power")):
             left, right = width*column//3, width*(column+1)//3
             result.append((panel, (left, 2, right-left, top)))
-        result.append(("rdma", (0, 2+top, width, area-top)))
-        return result, pages, 0
+        lower = ["rdma"]+companions
+        for column, panel in enumerate(lower):
+            left, right = width*column//len(lower), width*(column+1)//len(lower)
+            result.append((panel, (left, 2+top, right-left, area-top)))
+        return result, pages, page
     if not wide:
         priority = ("gpu", "rdma", "vram", "cpu", "memory", "network", "disk", "top")
         active.sort(key=lambda p: priority.index(p) if p in priority else len(priority)+list(PANELS).index(p))

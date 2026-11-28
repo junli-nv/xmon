@@ -79,3 +79,7 @@ captures private and publish only synthetic examples. See ROADMAP.en.md for
 current priorities and hardware acceptance still required.
 
 Advanced GPU contract: read [GPU coverage](GPU-COVERAGE.en.md). DCGM profiling requires explicit --gpu-advanced; never enable it through visibility toggles. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all twelve toggles.
+
+Wide composition: at most six tiles per page. Default GPU utilization/used VRAM/power stay above IB. Enabling NVLink or another panel splits the lower row rather than replacing the dashboard; additional panels page only below. Keep the GPU row and IB when paging. Only Enter explicitly expands. Test keyboard-driven models and rendered frames.
+
+Initial code `5862446`: [CI](https://github.com/junli-nv/xmon/actions/runs/46154524948) passed Python 3.10/3.12/3.14 and real Chromium. Wheel, synthetic exports and two final headnode samples passed. The six-tile follow-up passed 44 local tests with one browser skip. Live GPU/HWMP/SWMP workload qualification remains pending.

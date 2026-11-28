@@ -103,7 +103,36 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual((pages, page), (1, 0))
             extra = set(DEFAULT)|{"temperature", "tensor"}
             first, total, _ = layout(extra, width, height)
-            self.assertEqual(first, panels)
-            self.assertEqual(total, 2)
-            self.assertEqual({p for p, _ in layout(extra, width, height, 1)[0]},
-                             {"temperature", "tensor"})
+            self.assertEqual({p for p, _ in first}, extra)
+            self.assertEqual(total, 1)
+
+    def test_nvlink_toggle_splits_ib_without_replacing_gpu_panels(self):
+        d = self.dashboard
+        d.frame(160, 48)
+        before = dict(d.panels()[0])
+        d.key("l")
+        after = dict(d.panels()[0])
+        self.assertEqual(set(after), set(DEFAULT)|{"nvlink"})
+        for panel in ("gpu", "vram", "power"):
+            self.assertEqual(after[panel], before[panel])
+        self.assertEqual(after["rdma"][2], 80)
+        self.assertEqual(after["nvlink"], (80, after["rdma"][1], 80, after["rdma"][3]))
+        self.assertIsNone(d.expanded)
+        self.assertEqual(d.panels()[1], 1)
+        d.key("l")
+        self.assertEqual(dict(d.panels()[0]), before)
+
+    def test_six_tile_limit_keeps_gpu_row_and_ib_when_paging(self):
+        panels, pages, _ = layout(PANELS, 160, 48)
+        self.assertEqual(len(panels), 6)
+        self.assertGreater(pages, 1)
+        seen = set()
+        anchor = dict(layout(DEFAULT, 160, 48)[0])
+        for page in range(pages):
+            visible = dict(layout(PANELS, 160, 48, page)[0])
+            self.assertLessEqual(len(visible), 6)
+            self.assertTrue(set(DEFAULT).issubset(visible))
+            for panel in ("gpu", "vram", "power"):
+                self.assertEqual(visible[panel], anchor[panel])
+            seen.update(visible)
+        self.assertEqual(seen, set(PANELS))
