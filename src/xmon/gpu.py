@@ -61,6 +61,7 @@ class GPU:
         self.lib, self.issue = None, None
         self.inventory_complete = False
         self.devices = {}
+        self._field_buffers = {}
         try:
             self.lib = loader("libnvidia-ml.so.1")
             self.call("nvmlInit_v2")
@@ -97,8 +98,16 @@ class GPU:
         return (pci.bus_id or pci.legacy_bus_id).decode("ascii", errors="replace") or None
 
     def field_values(self, handle, requests):
-        fields = (FieldValue * len(requests))(*(FieldValue(field_id=field, scope_id=scope)
-                                                for field, scope in requests))
+        count = len(requests)
+        if not count:
+            return []
+        fields = self._field_buffers.get(count)
+        if fields is None:
+            fields = self._field_buffers[count] = (FieldValue * count)()
+        C.memset(C.addressof(fields), 0, C.sizeof(fields))
+        for field, (field_id, scope_id) in zip(fields, requests):
+            field.field_id, field.scope_id = field_id, scope_id
+            field.status = -1  # Treat an output NVML leaves untouched as missing.
         try:
             self.call("nvmlDeviceGetFieldValues", handle, C.c_int(len(fields)), fields)
         except (RuntimeError, AttributeError):

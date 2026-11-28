@@ -89,4 +89,7 @@ HGX390 live samples populated the discovered GPU charts and all GPU metric subvi
 The four sampled systems each reported 8 GPUs and 144 NVLinks. Both models returned payload and raw directional rates.
 Per-GPU error totals contain only complete sums of the same error type.
 Xid subscription succeeded, with no live events observed. Synthetic events cover counting and code recording.
-One HGX390 native Python crash surfaced during a ctypes allocation. Short debug runs did not reproduce it, and its root cause remains open.
+A native Python crash on HGX390 surfaced during a ctypes allocation in default mode. Another crash on HGX474 with DCGM enabled
+pointed to NVML field array construction in the Python stack. Field queries now reuse a cleared buffer for each batch size and treat unwritten outputs as missing.
+The revised version completed five PTY starts and 28 samples per host on HGX390, HGX474, HGX531 and HGX600 without a crash.
+HGX390 and HGX531 used default mode. HGX474 and HGX600 used DCGM. Short comparison runs passed with both versions, so the native crash root cause remains open.

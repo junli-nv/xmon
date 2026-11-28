@@ -1,3 +1,4 @@
+import ctypes
 import unittest
 from unittest.mock import patch
 from xmon.gpu import GPU
@@ -87,6 +88,31 @@ class GPUTests(unittest.TestCase):
         self.assertEqual(values["GPU-fixture-2", "memory_temp"]["status"], "unavailable")
         gpu.close()
         self.assertTrue(lib.closed)
+
+    def test_field_buffer_reused_without_stale_values(self):
+        lib = FakeNVML()
+        gpu = GPU(loader=lambda _: lib)
+        requests = [(82, 0), (141, 0xffffffff)]
+        addresses = []
+
+        def query(handle, count, fields):
+            self.assertEqual(count.value, len(requests))
+            self.assertEqual([(f.field_id, f.scope_id) for f in fields], requests)
+            addresses.append(ctypes.addressof(fields))
+            for field in fields[:2 if len(addresses) == 1 else 1]:
+                field.value_type = 3
+                field.data.ullong = 2**40 + len(addresses)
+                field.status = 0
+            return 0
+
+        lib.nvmlDeviceGetFieldValues = query
+        first = gpu.field_values(ctypes.c_void_p(1), requests)
+        second = gpu.field_values(ctypes.c_void_p(2), requests)
+        self.assertEqual(first, [2**40 + 1, 2**40 + 1])
+        self.assertEqual(second, [2**40 + 2, None])
+        self.assertEqual(*addresses)
+        self.assertEqual(gpu.field_values(ctypes.c_void_p(1), []), [])
+        gpu.close()
 
     def test_no_driver_is_explicit(self):
         def missing(name):
