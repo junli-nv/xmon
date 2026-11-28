@@ -8,10 +8,10 @@ coverage, not GB300 hardware certification. The headnode has no GPU driver.
 | gpumon metric | Source / xmon metric | Status |
 |---|---|---|
 | name | NVML name in source | Implemented |
-| pci_busid | Explicit GPU PCI identity | Pending |
-| sm_clock / memory_clock | NVML, MHz | Recorded/exported |
+| pci_busid | NVML PCI BDF, recorded in `gpu_devices` by GPU UUID | Collected |
+| sm_clock / memory_clock | NVML, MHz | Press `f` for per-GPU SM clock charts; both are recorded and exported |
 | gpu_temp | NVML temperature, C; h panel | Implemented |
-| memory_temp | Never substitute core temperature | Pending |
+| memory_temp | NVML memory temperature field 82, °C | Recorded and exported |
 | enforced_power_limit / power_usage | NVML, W; w panel plots power | Implemented |
 | gpu_utilization | gpu_busy, %; g panel | Implemented |
 | mem_copy_utilization | memory_busy, %, not capacity percentage | Implemented |
@@ -19,12 +19,12 @@ coverage, not GB300 hardware certification. The headnode has no GPU driver.
 | Total Tensor activity | DCGM 1004 tensor_active, %; e panel | Explicit advanced mode |
 | tensor_imma_active / tensor_hmma_active | DCGM 1013 / 1014, % | Explicit advanced mode |
 | fp64_active / fp32_active | DCGM 1006 / 1007, % | Explicit advanced mode |
-| NVLink bandwidth | DCGM 1011 / 1012 nvlink_tx / rx, B/s; l panel | Explicit advanced mode |
-| Legacy nvlink_bandwidth_total / throughput_total | Do not guess units or alias to 1011/1012 | Not reused |
-| NVLink error counters | Must validate generation and scope | Pending |
+| NVLink bandwidth | NVML 141 / 140 raw aggregate counter deltas with optional DCGM 1011 / 1012 fallback | Collected by default; l panel |
+| Legacy NVLink total fields | Explicit payload and raw RX/TX counters and rates with separate names | Use `--nvlink-details` |
+| NVLink error counters | NVML per-link counters; complete per-GPU sums per error type; `b` plots per-link RX errors | Verified on HGX B300 |
 | ECC volatile SBE / DBE | NVML ecc_corrected / uncorrected, cumulative events | Implemented |
 | ECC aggregate SBE / DBE | NVML corresponding _aggregate metrics | Implemented |
-| xid_errors | Event source and semantics | Pending |
+| xid_errors | NVML session events and per-GPU counts; `j` panel | Subscription verified; no live Xid observed |
 
 Existing dcgmi and host engine are required. Three persistent clients isolate
 Tensor total, NVLink, and optional Tensor/FP watch failures. Optional failures
@@ -48,3 +48,5 @@ percentage without verified effective link capacity.
 - [Field definitions](https://docs.nvidia.com/datacenter/dcgm/latest/dcgm-api/dcgm-api-field-ids.html)
 - [Semantics](https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html)
 - [GPU identity](https://docs.nvidia.com/datacenter/dcgm/latest/learn/core-services/entities-and-groups.html)
+
+NVML 141/140 are cumulative raw KiB counters, including protocol overhead. Rates are computed from deltas and elapsed monotonic time. Baseline and reset samples are missing rather than zero.

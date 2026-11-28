@@ -3,9 +3,13 @@
 <g font-family="DejaVu Sans Mono,monospace" font-size="15" xml:space="preserve">
 <text x="12" y="26" fill="#64d8ae"> xmon  SYNTHETIC-eight-GPU-host  |  2026-01-01T00:01:29.000+00:00  |  LIVE / REPLAY</text>
 <text x="21" y="44" fill="#64d8ae">g:GPU v:VRAM i:RDMA </text>
-<text x="201" y="44" fill="#45566c">c:CPU m:RAM n:NET d:DISK </text>
+<text x="201" y="44" fill="#45566c">c:CPU m:RAM </text>
+<text x="309" y="44" fill="#64d8ae">n:NET </text>
+<text x="363" y="44" fill="#45566c">d:DISK </text>
 <text x="426" y="44" fill="#64d8ae">t:TOP w:W </text>
-<text x="516" y="44" fill="#45566c">h:TEMP e:TEN l:NVL </text>
+<text x="516" y="44" fill="#45566c">h:TEMP f:CLK e:TEN </text>
+<text x="687" y="44" fill="#64d8ae">l:NVL </text>
+<text x="741" y="44" fill="#45566c">j:ERR </text>
 <text x="12" y="62" fill="#64d8ae">┌─ Processes | C CPU / M memory ───────────────────────────────────────────────────────────────────────────────────────┐</text>
 <text x="12" y="80" fill="#64d8ae">│</text>
 <text x="30" y="80" fill="#45566c">    PID USER          CPU%       MiB  COMMAND</text>

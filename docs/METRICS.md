@@ -24,7 +24,7 @@ metrics、issues、topology 及可选 processes。
 - NVML 功率由 mW 转为 W；PCIe 保留 NVML 的 KB/s。
 - ECC 区分 volatile 与 aggregate 累计值，不可把非零历史值当作当前新增故障。
 - 不支持的字段保留缺测；当前未枚举 MIG 实例；高级采集必须显式启用。
-- 图表显存用 GiB，IB/RoCE 用 Gb/s，普通网络用 Mb/s，磁盘用 MiB/s。
+- 图表显存用 GiB，IB/RoCE 用 Gb/s，普通网络用 GB/s，磁盘用 MiB/s。
 
 ## IB/RoCE 与 PFC
 
@@ -63,4 +63,8 @@ mlxconfig 必须明确提供 Default/Current/Next Boot 列才解释当前值。
 
 [GPU coverage / 覆盖清单](GPU-COVERAGE.md): DCGM units, explicit profiling, node totals and remaining fields.
 
-IB/RoCE 坐标轴和所有端口图例统一为 Gb/s，所有端口、RX/TX 共用当前窗口刻度。低流量使用足够小数位，如 0.00002 Gb/s，不用科学计数法，也不截成 0.0。逻辑/物理、分页、冻结及回放一致；原始速率仍保存为 B/s。
+IB/RoCE 坐标轴、图例和纯文本摘要以 Gb/s 显示一位小数。图例和摘要分别显示当前窗口内有效 RX、TX 样本的平均值，默认窗口为 60 秒。缺测不计入平均，无有效样本显示 `-`。曲线沿用原始采样，录制与导出保留原始精度。逻辑端口按链路状态和实报速率排序，高速活跃端口优先；录制保留所有端口。
+
+普通以太网概况只选 sysfs 确认链路活跃的硬件以太网接口，`Ethernet/OS` 使用 Linux 网口计数，包含支持 RoCE 的活跃物理口。逻辑 RDMA 速率由 RDMA 计数器计算，物理视图则是整口计数。统计范围可能重叠，xmon 不合计这些视图。摘要对时间窗内有效的 RX/TX 速率分别取样本平均值，显示为一位小数的 GB/s。缺少端口状态的旧录制仍可回放，摘要显示状态不可用。
+
+IB/RoCE 图和纯文本摘要隐藏已确认的 NVSwitch 管理桥接端口。拓扑读取 PCI VPD 的 `SW_MNG` 标记，也接受已在两款 HGX B300 上核实的 PCI 设备及子系统组合 `15b3:1021/15b3:1113`。接口名、链路速率和单独的 ConnectX 型号都不足以判定。证据不足的接口继续显示；拓扑和原始录制保留管理设备与计数器。

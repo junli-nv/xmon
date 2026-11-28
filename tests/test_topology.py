@@ -98,3 +98,28 @@ class TopologyTests(unittest.TestCase):
             topology = discover(root)
             self.assertEqual(len(topology["devices"]), 2)
             self.assertFalse(topology["firmware"])
+
+    def test_nvlink_management_uses_vpd_or_verified_pci_identity(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cases = (
+                ("renamed-bridge", "1021", "1113", None, "nvswitch-management"),
+                ("new-bridge", "1025", "1234", b"\x82SW_MNG\xff", "nvswitch-management"),
+                ("nvl_named_workload", "1021", "2222", b"\x82Network adapter", "unknown"),
+                ("other-vendor", "1021", "1113", b"SW_MNG", "unknown"),
+            )
+            for index, (name, device, subsystem, vpd, _) in enumerate(cases):
+                pci = root / f"devices/0000:03:00.{index}"
+                pci.mkdir(parents=True)
+                vendor = "0x1234" if name == "other-vendor" else "0x15b3"
+                for field, value in (("vendor", vendor), ("device", "0x" + device),
+                                     ("subsystem_vendor", "0x15b3"), ("subsystem_device", "0x" + subsystem)):
+                    (pci / field).write_text(value)
+                if vpd is not None:
+                    (pci / "vpd").write_bytes(vpd)
+                rdma = root / "class/infiniband" / name
+                rdma.mkdir(parents=True)
+                (rdma / "device").symlink_to(pci)
+            devices = discover(root)["devices"]
+            self.assertEqual({d["rdma"]: d["role"] for d in devices},
+                             {name: role for name, _, _, _, role in cases})

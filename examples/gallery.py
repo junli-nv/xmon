@@ -45,7 +45,6 @@ combined = Dashboard()
 for sample in generator():
     combined.update(sample)
 combined.frame(160, 48)
-combined.key("l")
 (target / "default-with-nvlink.svg").write_text(combined.frame(160, 48).svg())
 combined.key("h")
 (target / "six-panels.svg").write_text(combined.frame(160, 48).svg())

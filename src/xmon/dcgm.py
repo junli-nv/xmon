@@ -96,6 +96,8 @@ class DCGM:
 
     def collect_for(self, rows, at, enabled):
         devices = {r["entity"]: r["source"] for r in rows if r["group"] == "gpu"}
+        native = {(r["entity"], r["name"]) for r in rows
+                  if r["group"] == "gpu" and r["name"] in ("nvlink_rx", "nvlink_tx")}
         if enabled and devices:
             self.start()
         result, missing = [], False
@@ -103,6 +105,8 @@ class DCGM:
             cache, errors = dict(self.cache), list(self.errors.values())
         for uuid, source in devices.items():
             for field, (name, unit, scale) in FIELDS.items():
+                if (uuid, name) in native:
+                    continue
                 stamp, value = cache.get((uuid, field), (0, None))
                 status = "disabled"
                 if enabled:
@@ -141,12 +145,20 @@ class DCGM:
 def nvlink_totals(rows, expected, inventory_complete=True):
     result = []
     for direction in ("tx", "rx"):
-        values = {r["entity"]: r["value"] for r in rows
-                  if r["group"] == "gpu" and r["name"] == "nvlink_"+direction}
-        valid = [values.get(uuid) for uuid in expected if values.get(uuid) is not None]
+        devices = {r["entity"]: r for r in rows
+                   if r["group"] == "gpu" and r["name"] == "nvlink_"+direction}
+        valid = [devices[uuid]["value"] for uuid in expected
+                 if uuid in devices and devices[uuid]["value"] is not None]
         complete = inventory_complete and bool(expected) and len(valid) == len(expected)
+        status = "ok" if complete else "incomplete"
+        if inventory_complete and expected and not valid and expected <= devices.keys():
+            states = {devices[uuid]["status"] for uuid in expected}
+            if states == {"warmup"}:
+                status = "warmup"
+            elif states == {"disabled"}:
+                status = "disabled"
         result.append(metric("gpu-node", "node", "nvlink_"+direction,
             sum(valid) if complete else None, "B/s",
-            status="ok" if complete else "incomplete",
+            status=status,
             source=f"Node {len(valid)}/{len(expected) if inventory_complete else '?'} GPUs"))
     return result

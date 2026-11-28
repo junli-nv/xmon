@@ -1,6 +1,6 @@
 """Readable chart panels with a shared scale for comparable devices."""
 import math
-from .history import PANELS
+from .history import GPU_VIEWS, PANELS
 
 
 def nice(value):
@@ -8,16 +8,6 @@ def nice(value):
         return 1
     power = 10 ** math.floor(math.log10(value))
     return next(n*power for n in (1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10) if n*power >= value)
-
-
-
-def decimal_number(value):
-    """Plain decimal with enough places for small nonzero Gb/s values."""
-    if value == 0:
-        return "0"
-    places = min(15, max(0, 2-math.floor(math.log10(abs(value)))))
-    text = f"{value:.{places}f}"
-    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 def short(name, width=15):
@@ -28,14 +18,18 @@ def latest(series):
     return series["points"][-1][1] if series["points"] else None
 
 
-def legend(group, unit, compact=False):
+def legend(group, unit, compact=False, *, average=False):
     first = group[0]
     name = short(first["label"])
     if first["direction"]:
         values = []
         for series in group:
-            value = latest(series)
-            text = "-" if value is None else (decimal_number(value) if unit == "Gb/s" else f"{value:.1f}")
+            if average:
+                measured = [value for _, value in series["points"] if value is not None]
+                value = sum(measured) / len(measured) if measured else None
+            else:
+                value = latest(series)
+            text = "-" if value is None else f"{value:.1f}"
             values.append(series["direction"] + " " + text)
         return name + " " + " ".join(values)
     value = latest(first)
@@ -49,25 +43,32 @@ def legend(group, unit, compact=False):
 
 
 def chart(canvas, panel, rect, history, window=60, end=None, device_page=0,
-          focus=False, scope="logical", nvlink_mode="node"):
+          focus=False, scope="logical", nvlink_mode="node", metric_view=None):
     x, y, width, height = rect
     title, unit, fixed = PANELS[panel]
+    if metric_view is not None:
+        title = dict(GPU_VIEWS[panel])[metric_view]
     if panel == "rdma":
         title += " [" + scope + "]"
     if panel == "nvlink":
-        title += " ["+nvlink_mode+"]"
-    series = history.series(panel, window, end, scope, nvlink_mode)
+        if nvlink_mode == "errors":
+            title, unit = "NVLink RX errors [link]", "events"
+        else:
+            title += " ["+nvlink_mode+"]"
+    series = history.series(metric_view or panel, window, end, scope, nvlink_mode)
     grouped = {}
     for item in series:
         grouped.setdefault(item["entity"], []).append(item)
     groups = list(grouped.values())
-    labels = [legend(group, unit, compact=width < 60) for group in groups]
+    labels = [legend(group, unit, compact=width < 60, average=panel in ("rdma", "network")) for group in groups]
     column_width = min(max((len(t)+2 for t in labels), default=18), max(18, width-4))
     columns = max(1, (width-4)//column_width)
-    legend_rows = min(max(1, (len(groups)+columns-1)//columns),
-                      min(4, max(1, (height-5)//3)))
-    per_page = columns * legend_rows
-    if panel in ("rdma", "network", "disk", "nvlink"):
+    # Leave room for the plot and derive RDMA page capacity from the legend.
+    available_rows = max(1, (height - 5) // (2 if panel == "network" else 3))
+    if panel != "rdma":
+        available_rows = min(4, available_rows)
+    per_page = columns * available_rows
+    if panel in ("network", "disk", "nvlink"):
         per_page = min(4, per_page)
     pages = max(1, (len(groups)+per_page-1)//per_page)
     device_page %= pages
@@ -76,7 +77,8 @@ def chart(canvas, panel, rect, history, window=60, end=None, device_page=0,
     legend_rows = max(1, (len(groups)+columns-1)//columns)
     suffix = f" {window}s"
     if pages > 1:
-        suffix += f" devices {device_page+1}/{pages}"
+        page_label = f"{device_page+1}/{pages}"
+        suffix += f" devices {page_label}" if len(title + suffix + page_label) + 9 <= width - 4 else f" {page_label}"
     canvas.box(rect, title + suffix, 1 if focus else 8)
     if width < 24 or height < 7:
         canvas.put(x+2, y+2, "Enlarge terminal / Enter", limit=width-4)
@@ -85,11 +87,16 @@ def chart(canvas, panel, rect, history, window=60, end=None, device_page=0,
     maximum = fixed or max((s["capacity"] or 0 for s in series), default=0)
     if not maximum:
         maximum = nice(max((v for s in series for _, v in s["points"] if v is not None), default=0))
+    if panel in ("rdma", "network"):
+        maximum = max(0.2, maximum)  # Keep all three one-decimal tick labels distinct.
     ticks = [maximum, maximum/2, 0]
-    tick_labels = [decimal_number(value) if panel == "rdma" else f"{value:.3g}" for value in ticks]
+    tick_labels = [f"{value:.1f}" if panel in ("rdma", "network") else f"{value:.3g}" for value in ticks]
     axis_width = max(6, max(map(len, tick_labels)))
     px, py, pw, ph = x+axis_width+2, y+2, width-axis_width-4, height-legend_rows-5
-    canvas.put(x+2, y+1, unit + (" auto" if not fixed and not any(s["capacity"] for s in plotted) else ""), 8, width-4)
+    unit_label = unit + (" auto" if not fixed and not any(s["capacity"] for s in plotted) else "")
+    if panel in ("rdma", "network"):
+        unit_label += " | legend avg"
+    canvas.put(x+2, y+1, unit_label, 8, width-4)
     for fraction, label in zip((0, .5, 1), tick_labels):
         row = py + round(fraction*(ph-1))
         canvas.put(x+1, row, label.rjust(axis_width), 8, axis_width)
@@ -110,7 +117,14 @@ def chart(canvas, panel, rect, history, window=60, end=None, device_page=0,
     if not groups:
         canvas.put(px+1, py+max(0, ph//2), "No telemetry available", 0, pw-2)
     elif not any(v is not None for s in series for _, v in s["points"]):
-        canvas.put(px+1, py+max(0, ph//2), "Waiting / unavailable (N/A)", 0, pw-2)
-    if any(s["direction"] for s in plotted):
+        message = "Waiting / unavailable (N/A)"
+        if panel == "nvlink":
+            states = {s["status"] for s in series}
+            if states == {"warmup"}:
+                message = "Collecting NVLink baseline..."
+            elif states == {"disabled"}:
+                message = "NVML unavailable; try --gpu-advanced"
+        canvas.put(px+1, py+max(0, ph//2), message, 0, pw-2)
+    if any(s["direction"] for s in plotted) and (panel not in ("rdma", "network") or width >= 48):
         canvas.put(x+width-24, y+1, "RX solid / TX dashed", 8, 22)
     return pages

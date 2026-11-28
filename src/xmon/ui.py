@@ -37,6 +37,11 @@ class Display:
     def wants_processes(self):
         return "top" in self.dashboard.enabled
 
+    @property
+    def wants_nvlink_details(self):
+        return ("nvlink" in self.dashboard.enabled
+                and self.dashboard.nvlink_mode in ("link", "errors"))
+
     def close(self):
         if self.screen is not None:
             self.screen.keypad(False)

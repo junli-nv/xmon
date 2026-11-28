@@ -2,7 +2,7 @@
 from collections import defaultdict
 from .canvas import Canvas
 from .charts import chart, legend
-from .history import DEFAULT, KEYS, PANELS, History, layout
+from .history import DEFAULT, GPU_VIEWS, KEYS, PANELS, History, layout
 from .processes import process_panel
 
 
@@ -13,6 +13,7 @@ class Dashboard:
         self.sample = None
         self.page, self.focus, self.expanded = 0, "gpu", None
         self.device_page = defaultdict(int)
+        self.metric_views = {}
         self.window, self.scope = 60, "logical"
         self.nvlink_mode = "node"
         self.frozen_end, self.help = None, False
@@ -24,14 +25,40 @@ class Dashboard:
         if self.frozen_end is None:
             self.sample = sample
 
+    def _show_network_summary(self):
+        return self.expanded is None and "network" in self.enabled and (self.width < 80 or self.height < 23)
+
+    def _chart_height(self):
+        return self.height - int(self._show_network_summary())
+
+    def _network_overview(self, width=None):
+        sample = self.sample or {}
+        links = {row["entity"]: row["value"] for row in sample.get("metrics", [])
+                 if row["group"] == "netdev" and row["name"] == "physical_ethernet_up"}
+        groups = {name: [] for name, up in sorted(links.items()) if up == 1}
+        for series in self.history.series("network", self.window, self.frozen_end):
+            if series["entity"] in groups:
+                groups[series["entity"]].append(series)
+        line = f" Ethernet/OS {self.window}s avg GB/s"
+        if not groups:
+            return line + (" | no active ports" if links else " | port status unavailable")
+        for index, (name, group) in enumerate(groups.items()):
+            item = " | " + (legend(group, PANELS["network"][1], average=True) if group else f"{name} RX - TX -")
+            remaining = len(groups) - index - 1
+            more = f" | +{remaining} more" if remaining else ""
+            if width is not None and len(line) + len(item) + len(more) > width:
+                return line + f" | +{remaining+1} more"
+            line += item
+        return line
+
     def panels(self):
-        return layout(self.enabled, self.width, self.height, self.page, self.expanded)
+        return layout(self.enabled, self.width, self._chart_height(), self.page, self.expanded)
 
     def reveal(self):
         self.expanded = None
         _, pages, _ = self.panels()
         for page in range(pages):
-            visible, _, _ = layout(self.enabled, self.width, self.height, page)
+            visible, _, _ = layout(self.enabled, self.width, self._chart_height(), page)
             if self.focus in [panel for panel, _ in visible]:
                 self.page = page
                 break
@@ -51,6 +78,9 @@ class Dashboard:
             self.reveal()
         elif key == "a":
             self.enabled, self.focus, self.page, self.expanded = set(DEFAULT), "gpu", 0, None
+            self.metric_views.clear()
+            self.device_page.clear()
+            self.nvlink_mode = "node"
         elif key == "TAB":
             visible = [p for p in PANELS if p in self.enabled] if self.expanded else [p for p, _ in self.panels()[0]]
             if visible:
@@ -71,8 +101,15 @@ class Dashboard:
             self.window = max(10, self.window//2)
         elif key == "-":
             self.window = min(600, self.window*2)
+        elif key == "s" and self.focus in GPU_VIEWS:
+            choices = [None, *(view for view, _ in GPU_VIEWS[self.focus])]
+            current = self.metric_views.get(self.focus)
+            self.metric_views[self.focus] = choices[(choices.index(current)+1) % len(choices)]
+            self.device_page[self.focus] = 0
         elif key == "b":
-            self.nvlink_mode = "gpu" if self.nvlink_mode == "node" else "node"
+            modes = ("node", "gpu", "link", "errors")
+            self.nvlink_mode = modes[(modes.index(self.nvlink_mode)+1) % len(modes)]
+            self.device_page["nvlink"] = 0
         elif key == "p":
             self.scope = "physical" if self.scope == "logical" else "logical"
         elif key == " ":
@@ -95,7 +132,7 @@ class Dashboard:
         canvas.put(0, 0, f" xmon  {host}  |  {stamp}  |  {mode}", 1, width-1)
         x = 1
         for key, panel in KEYS.items():
-            text = f"{key}:{dict(temperature='TEMP', memory='RAM', network='NET', power='W', tensor='TEN', nvlink='NVL').get(panel, panel.upper())} "
+            text = f"{key}:{dict(temperature='TEMP', memory='RAM', network='NET', power='W', clock='CLK', tensor='TEN', nvlink='NVL', errors='ERR').get(panel, panel.upper())} "
             canvas.put(x, 1, text, 1 if panel in self.enabled else 8, max(0, width-x))
             x += len(text)
         visible, pages, self.page = self.panels()
@@ -109,9 +146,12 @@ class Dashboard:
                 process_panel(canvas, rect, sample, self.sort, self.process_offset, self.focus == panel)
             else:
                 chart(canvas, panel, rect, self.history, self.window, self.frozen_end,
-                      self.device_page[panel], self.focus == panel, self.scope, self.nvlink_mode)
+                      self.device_page[panel], self.focus == panel, self.scope, self.nvlink_mode,
+                      self.metric_views.get(panel))
         if not visible:
-            canvas.put(3, 5, "All panels hidden. Press g v i w h e l c m n d t to enable.", limit=width-6)
+            canvas.put(3, 5, "All panels hidden. Press g v i w h f e l c m n d t j to enable.", limit=width-6)
+        if self._show_network_summary():
+            canvas.put(0, height-4, self._network_overview(width-1), 8, width-1)
         canvas.put(0, height-3, " Tab focus  Enter expand  PgUp/Dn pages  [] devices  +/- zoom  p RDMA  b NVLink", 8, width-1)
         canvas.put(0, height-2, f" space freeze  a defaults  ? help  q quit  |  page {self.page+1}/{pages}  window {self.window}s", 8, width-1)
         issues = sample.get("issues", [])
@@ -122,16 +162,16 @@ class Dashboard:
             canvas.box(rect, "Keys (press ? to close)", 1)
             lines = [
                 "g GPU utilization    v GPU memory       i IB / RoCE bandwidth",
-                "w power   h temperature   e Tensor   l NVLink   b node/per-GPU",
-                "c CPU                m system memory    n OS network",
-                "d disk I/O           t process table    (every key toggles visibility)",
+                "w power   h temperature   f GPU SM clock   e Tensor",
+                "c CPU   m system memory   n OS network   l NVLink",
+                "d disk I/O  t process table  j GPU errors  s next metric (focused)",
                 "Tab selects a panel; Enter expands/restores only that panel.",
                 "PgUp/PgDn changes dashboard page; [ ] changes device page.",
                 "+ / - zooms the shared time window, from 10 to 600 seconds.",
-                "p switches logical RDMA / physical PF bandwidth views.",
+                "p switches RDMA scope. b cycles NVLink node/GPU/link/errors.",
                 "C / M sorts process table by CPU / RSS; arrows scroll.",
                 "Space freezes display only; collection/recording continue.",
-                "a restores GPU + VRAM + RDMA + power defaults; q quits.",
+                "a restores the six default panels; q quits.",
             ]
             for i, line in enumerate(lines[:max(0, height-10)], 5):
                 canvas.put(4, i, " "*(width-8), limit=width-8)
@@ -148,13 +188,25 @@ class Dashboard:
                 rows = sample.get("processes")
                 lines.append("Processes: " + ("not collected" if rows is None else str(len(rows))))
                 continue
-            series = self.history.series(panel, self.window, self.frozen_end, self.scope, self.nvlink_mode)
+            view = self.metric_views.get(panel)
+            series = self.history.series(view or panel, self.window, self.frozen_end, self.scope, self.nvlink_mode)
             grouped = {}
             for item in series:
                 grouped.setdefault(item["entity"], []).append(item)
-            lines.append(PANELS[panel][0] + (" ["+self.scope+"]" if panel == "rdma" else "") + (" (Gb/s)" if panel == "rdma" else "") + ":")
-            lines.extend("  " + legend(group, PANELS[panel][1]) for group in grouped.values())
+            title = dict(GPU_VIEWS.get(panel, ())).get(view, PANELS[panel][0])
+            if panel == "nvlink":
+                title += f" [{self.nvlink_mode}]"
+            if panel == "rdma":
+                title += f" [{self.scope}] (Gb/s, {self.window}s avg)"
+            if panel == "network":
+                title += f" (GB/s, {self.window}s avg)"
+            lines.append(title + ":")
+            unit = " events" if panel == "nvlink" and self.nvlink_mode == "errors" else PANELS[panel][1]
+            lines.extend("  " + legend(group, unit, average=panel in ("rdma", "network"))
+                         for group in grouped.values())
             if not grouped:
                 lines.append("  N/A (no telemetry)")
+        if self._show_network_summary():
+            lines.append(self._network_overview().lstrip())
         lines.extend("! " + issue for issue in sample.get("issues", []))
         return "\n".join(lines)

@@ -34,7 +34,7 @@ Keep site recordings private; publish only explicitly synthetic examples.
 Pending: live GPU and HWMP/SWMP workload validation, live DCGM Tensor/NVLink qualification, MIG instances, qualified rail/plane mapping,
 remote orchestration and long-duration soak/performance acceptance.
 
-UI acceptance additionally covers all twelve independent visibility toggles,
+UI acceptance additionally covers all fourteen independent visibility toggles,
 GPU/VRAM/RDMA/power defaults, 80x24/120x30/160x48 pagination, plot bounds, fixed
 GPU scales, eight colors, actual time windows, gaps and frozen chart endpoints.
 Synthetic 8-GPU/8-port recordings and terminal-renderer SVG previews are in
@@ -60,8 +60,8 @@ separate live evidence when hardware is available. Update both language
 versions and version the schema when meaning changes.
 
 UI visibility normally does not change recorded data; optional process
-collection is enabled only while its panel is enabled. Default GPU/VRAM/RDMA/power
-plots and all twelve independent toggles are required. Do not revert to a
+collection is enabled only while its panel is enabled. Default GPU/VRAM/RDMA/power/OS network/NVLink
+plots and all fourteen independent toggles are required. Do not revert to a
 flat metric dump or relative per-row sparklines. Test 8 GPUs/8 ports at
 80x24, 120x40 and 160x48, all panels hidden, pagination, expansion, freeze,
 zoom, gaps, scales and legends. Generate previews with
@@ -78,8 +78,15 @@ performance accepted. Never mark unfinished acceptance complete. Keep site
 captures private and publish only synthetic examples. See ROADMAP.en.md for
 current priorities and hardware acceptance still required.
 
-Advanced GPU contract: read [GPU coverage](GPU-COVERAGE.en.md). DCGM profiling requires explicit --gpu-advanced; never enable it through visibility toggles. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all twelve toggles.
+Advanced GPU contract: read [GPU coverage](GPU-COVERAGE.en.md). DCGM profiling requires explicit --gpu-advanced; never enable it through visibility toggles. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all fourteen toggles.
 
-Wide composition: at most six tiles per page. Default GPU utilization/used VRAM/power stay above IB. Enabling NVLink or another panel splits the lower row rather than replacing the dashboard; additional panels page only below. Keep the GPU row and IB when paging. Only Enter explicitly expands. Test keyboard-driven models and rendered frames.
+Wide composition: at most six tiles per page. Default GPU utilization/used VRAM/power stay above IB/RoCE, OS network, and NVLink. Additional panels share the third lower-row position through pagination. Keep the GPU row and both network panels when paging. Only Enter explicitly expands. Test keyboard-driven models and rendered frames.
 
 Initial code `5862446`: [CI](https://github.com/junli-nv/xmon/actions/runs/46154524948) passed Python 3.10/3.12/3.14 and real Chromium. Wheel, synthetic exports and two final headnode samples passed. The six-tile follow-up passed 44 local tests with one browser skip. Live GPU/HWMP/SWMP workload qualification remains pending.
+
+Hardware recheck on 2026-11-28 covered HGX390, HGX391, HGX410, HGX531, and HGX582.
+HGX390 live samples populated the discovered GPU charts and all GPU metric subviews. Inactive links had no rates.
+The four sampled systems each reported 8 GPUs and 144 NVLinks. Both models returned payload and raw directional rates.
+Per-GPU error totals contain only complete sums of the same error type.
+Xid subscription succeeded, with no live events observed. Synthetic events cover counting and code recording.
+One HGX390 native Python crash surfaced during a ctypes allocation. Short debug runs did not reproduce it, and its root cause remains open.

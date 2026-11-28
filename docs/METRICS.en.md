@@ -62,9 +62,13 @@ changes and live per-plane hardware validation remain separate acceptance.
 Optional process snapshots identify PID and start time and preserve interval
 CPU percentage and RSS without process arguments. CPU 100% means one core;
 warmup and PID reuse are missing values. Charts convert VRAM to GiB, RDMA to
-Gb/s, OS networking to Mb/s and disk throughput to MiB/s. Native metric
+Gb/s, OS networking to GB/s and disk throughput to MiB/s. Native metric
 units and values remain unchanged.
 
 [GPU coverage / 覆盖清单](GPU-COVERAGE.en.md): DCGM units, explicit profiling, node totals and remaining fields.
 
-IB/RoCE axes and all port legends consistently use Gb/s with one shared window scale across ports and RX/TX. Small nonzero rates use plain decimals such as 0.00002, never scientific notation or misleading 0.0. Logical/physical views, paging, freeze and replay agree; native rates remain B/s.
+IB/RoCE axes, legends, and plain summaries show Gb/s to one decimal place. Legends and summaries average valid RX and TX samples separately over the visible window, 60 seconds by default. Missing samples are skipped and `-` indicates no valid samples. Curves use the original samples, and recordings and exports retain full precision. The logical view prioritizes active ports by reported link speed. Recordings retain all ports.
+
+The Ethernet overview uses sysfs to select active hardware-backed Ethernet ports including RoCE-capable ports. The `Ethernet/OS` overview uses Linux netdev counters. Logical RDMA rates come from RDMA counters, and the physical view uses whole-port counters. These scopes may overlap, so xmon does not sum the views. It displays separate window averages for valid RX/TX samples in GB/s with one decimal place. Older recordings without link metadata can still be replayed and report port status as unavailable.
+
+The IB/RoCE chart and plain summary hide confirmed NVSwitch management bridge ports. Topology uses the PCI VPD `SW_MNG` marker or the device/subsystem tuple `15b3:1021/15b3:1113`, verified on two HGX B300 models. Interface names, link speed, and the ConnectX model alone do not identify the bridge. Ports without evidence remain visible. Topology and raw recordings retain the management devices and counters.

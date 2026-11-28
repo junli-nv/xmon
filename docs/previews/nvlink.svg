@@ -2,8 +2,9 @@
 <rect width="100%" height="100%" fill="#101822"/>
 <g font-family="DejaVu Sans Mono,monospace" font-size="15" xml:space="preserve">
 <text x="12" y="26" fill="#64d8ae"> xmon  SYNTHETIC-eight-GPU-host  |  2026-01-01T00:01:29.000+00:00  |  LIVE / REPLAY</text>
-<text x="21" y="44" fill="#45566c">g:GPU v:VRAM i:RDMA c:CPU m:RAM n:NET d:DISK t:TOP w:W h:TEMP e:TEN </text>
-<text x="633" y="44" fill="#64d8ae">l:NVL </text>
+<text x="21" y="44" fill="#45566c">g:GPU v:VRAM i:RDMA c:CPU m:RAM n:NET d:DISK t:TOP w:W h:TEMP f:CLK e:TEN </text>
+<text x="687" y="44" fill="#64d8ae">l:NVL </text>
+<text x="741" y="44" fill="#45566c">j:ERR </text>
 <text x="12" y="62" fill="#64d8ae">┌─ NVLink bandwidth [node] 60s ────────────────────────────────────────────────────────────────────────────────────────┐</text>
 <text x="12" y="80" fill="#64d8ae">│</text>
 <text x="30" y="80" fill="#45566c">GB/s auto</text>

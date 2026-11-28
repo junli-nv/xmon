@@ -5,7 +5,7 @@
 ## Implemented
 
 - Standalone Python collection: system, basic NVML GPU, IB/RoCE and PFC.
-- GPU/VRAM/RDMA/power default plots; twelve independent panel toggles, zoom, paging,
+- GPU/VRAM/power/RDMA/OS network default plots; fourteen independent panel toggles, zoom, paging,
   freeze and single-panel expansion.
 - Read-only interval CPU/RSS process view, sorting and PID reuse handling.
 - JSONL/gzip recording/replay, offline HTML and NMONVisualizer JSON export.
@@ -36,7 +36,8 @@ Keep site captures, host identities, configurations and credentials private.
 ## P2: extensions
 
 - [x] Opt-in DCGM Tensor/FP activity, NVLink throughput and node/per-GPU views (fixtures).
-- [ ] GPU PCI identity, memory temperature, Xid and NVLink error counters; see coverage matrix.
+- [x] Per-link NVLink throughput and error counters, session Xid events, and GPU metric subviews.
+- [ ] Reproduce and root-cause the intermittent native segmentation fault in longer runs.
 - [ ] Live advanced GPU qualification, MIG instances and additional GPU vendors.
 - [ ] Site-qualified rail/plane labeling and richer congestion analysis.
 - [ ] Stable remote sampling protocol for nodetools, keeping local xmon independent.

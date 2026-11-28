@@ -1,5 +1,6 @@
 """Local Linux procfs collectors. No subprocesses or system changes."""
 from pathlib import Path
+import re
 from .core import counter, metric, read
 
 
@@ -43,7 +44,16 @@ class Linux:
                 continue
             name, values = line.split(":", 1)
             name, values = name.strip(), values.split()
-            identity = (boot, read(self.sys / "class/net" / name / "ifindex"))
+            interface = self.sys / "class/net" / name
+            identity = (boot, read(interface / "ifindex"))
+            if ((interface / "device").exists()
+                    and not (interface / "device/physfn").exists()
+                    and read(interface / "type") == "1"
+                    and not re.search(r"(?:vf|sf)\d+", read(interface / "phys_port_name") or "")):
+                carrier = read(interface / "carrier")
+                active = carrier == "1" if carrier is not None else read(interface / "operstate") == "up"
+                rows.append(metric("netdev", name, "physical_ethernet_up", int(active), "bool",
+                                   source="sysfs Ethernet device and carrier"))
             for key, index in (("rx_bytes", 0), ("tx_bytes", 8)):
                 counter(rows, self.rates, "netdev", name, key, int(values[index]),
                         at, identity, unit="B", source="procfs netdev (includes non-RDMA traffic)")

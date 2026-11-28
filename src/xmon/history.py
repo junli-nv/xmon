@@ -9,17 +9,34 @@ PANELS = {
     "rdma": ("IB / RoCE bandwidth", "Gb/s", None),
     "power": ("GPU power", "W", None),
     "temperature": ("GPU temperature", "C", None),
+    "clock": ("GPU SM clock", "MHz", None),
     "tensor": ("Tensor activity", "%", 100),
     "nvlink": ("NVLink bandwidth", "GB/s", None),
     "cpu": ("CPU utilization", "%", 100),
     "memory": ("System memory", "GiB", None),
-    "network": ("Network throughput", "Mb/s", None),
+    "network": ("Network throughput", "GB/s", None),
     "disk": ("Disk I/O", "MiB/s", None),
     "top": ("Processes", "", None),
+    "errors": ("GPU Xid events", " events", None),
 }
-DEFAULT = ("gpu", "vram", "rdma", "power")
+PRIMARY = ("gpu", "vram", "rdma", "power")
+DEFAULT = (*PRIMARY, "network", "nvlink")
 KEYS = dict(g="gpu", v="vram", i="rdma", c="cpu", m="memory",
-            n="network", d="disk", t="top", w="power", h="temperature", e="tensor", l="nvlink")
+            n="network", d="disk", t="top", w="power", h="temperature", f="clock", e="tensor", l="nvlink", j="errors")
+
+GPU_VIEWS = {
+    "gpu": (("memory_busy", "Memory copy utilization"),),
+    "vram": (("memory_free", "GPU free memory"), ("memory_total", "GPU total memory")),
+    "clock": (("memory_clock", "GPU memory clock"),),
+    "temperature": (("memory_temp", "GPU memory temperature"),),
+    "power": (("power_limit", "GPU enforced power limit"),),
+    "tensor": (("tensor_imma_active", "Tensor IMMA activity"), ("tensor_hmma_active", "Tensor HMMA activity"),
+               ("fp64_active", "FP64 activity"), ("fp32_active", "FP32 activity")),
+    "errors": (("ecc_corrected", "GPU volatile ECC SBE"), ("ecc_uncorrected", "GPU volatile ECC DBE"),
+               ("ecc_corrected_aggregate", "GPU aggregate ECC SBE"),
+               ("ecc_uncorrected_aggregate", "GPU aggregate ECC DBE")),
+}
+_GPU_VIEW_FIELDS = {field for views in GPU_VIEWS.values() for field, _ in views}
 
 
 class History:
@@ -29,6 +46,8 @@ class History:
         self.end, self.boot = None, None
         self.colors = {}
         self.gpus = set()
+        self.management_rdma = set()
+        self.management_netdevs = set()
 
     def update(self, sample):
         at, boot = sample["monotonic"], sample.get("boot_id")
@@ -37,6 +56,13 @@ class History:
             self.meta.clear()
             self.gpus.clear()
         self.end, self.boot = at, boot
+        topology = sample.get("topology") or {}
+        management = [device for device in topology.get("devices", [])
+                      if device.get("role") == "nvswitch-management"]
+        self.management_rdma = {device["rdma"] for device in management}
+        management_pci = {device["pci"] for device in management if device.get("pci")}
+        self.management_netdevs = {port["netdev"] for port in topology.get("physical_ports", [])
+                                   if port.get("pci") in management_pci}
         rows = list(sample["metrics"])
         self.gpus.update(r["entity"] for r in rows if r["group"] == "gpu")
         rows = [r for r in rows if r["group"] != "gpu-node"]
@@ -57,13 +83,29 @@ class History:
                     panel = "gpu"
                 elif name in ("power", "temperature"):
                     panel = name
+                elif name == "sm_clock":
+                    panel = "clock"
                 elif name == "tensor_active":
                     panel = "tensor"
                 elif name in ("nvlink_tx", "nvlink_rx"):
                     panel, divisor, direction = "nvlink-gpu", 1e9, name[-2:].upper()
+                elif name == "xid_errors":
+                    panel = "errors"
+                elif name in _GPU_VIEW_FIELDS:
+                    panel = name
+                    if name in ("memory_total", "memory_free"):
+                        divisor = 1024**3
                 elif name == "memory_used":
                     panel, divisor = "vram", 1024**3
                     capacity = lookup.get((group, entity, "memory_total"))
+            elif group == "nvlink-link":
+                match = re.search(r"\b(GPU\d+)\b.*\b(L\d+)\b", row.get("source", ""))
+                if match:
+                    label = " ".join(match.groups())
+                if name in ("nvlink_rx", "nvlink_tx"):
+                    panel, divisor, direction = "nvlink-link", 1e9, name[-2:].upper()
+                elif name == "rx_errors":
+                    panel = "nvlink-errors"
             elif group == "cpu" and entity == "total" and name == "busy_pct":
                 panel, label = "cpu", "CPU total"
             elif group == "memory" and name == "used":
@@ -75,8 +117,8 @@ class History:
                     ("rdma-port", "port_xmit_data_per_s"): ("rdma-logical", 1e9/8, "TX"),
                     ("roce-physical", "rx_bytes_phy_per_s"): ("rdma-physical", 1e9/8, "RX"),
                     ("roce-physical", "tx_bytes_phy_per_s"): ("rdma-physical", 1e9/8, "TX"),
-                    ("netdev", "rx_bytes_per_s"): ("network", 1e6/8, "RX"),
-                    ("netdev", "tx_bytes_per_s"): ("network", 1e6/8, "TX"),
+                    ("netdev", "rx_bytes_per_s"): ("network", 1e9, "RX"),
+                    ("netdev", "tx_bytes_per_s"): ("network", 1e9, "TX"),
                     ("disk", "read_bytes_per_s"): ("disk", 1024**2, "R"),
                     ("disk", "write_bytes_per_s"): ("disk", 1024**2, "W"),
                 }.get((group, name))
@@ -93,6 +135,13 @@ class History:
             self.meta[panel][key] = dict(entity=entity, label=label, direction=direction,
                 capacity=capacity/divisor if capacity is not None else None,
                 color=self.colors[entity], status=row["status"])
+            if panel == "network":
+                self.meta[panel][key]["active"] = lookup.get((group, entity, "physical_ethernet_up")) == 1
+            if panel == "rdma-logical":
+                self.meta[panel][key].update(
+                    active=lookup.get((group, entity, "active")) == 1,
+                    link_speed=lookup.get((group, entity, "link_speed")) or 0,
+                )
         for panel, values in list(self.data.items()):
             for key, series in list(values.items()):
                 if (panel, key) not in found:
@@ -112,8 +161,19 @@ class History:
             return []
         result = []
         for identity, values in self.data.get(key, {}).items():
+            entity = identity[0]
+            if key == "rdma-logical" and entity.rpartition(":")[0] in self.management_rdma:
+                continue
+            if key == "rdma-physical" and entity in self.management_netdevs:
+                continue
             points = [(at, value) for at, value in values if end-window <= at <= end]
             result.append(dict(self.meta[key][identity], points=points))
+        if key == "rdma-logical":
+            # Defer slower and inactive ports without discarding their history.
+            return sorted(result, key=lambda s: (not s["active"], -s["link_speed"],
+                                                  s["label"], s["direction"]))
+        if panel == "network":
+            return sorted(result, key=lambda s: (not s["active"], s["label"], s["direction"]))
         return sorted(result, key=lambda s: (s["label"], s["direction"]))
 
 
@@ -124,26 +184,41 @@ def layout(enabled, width, height, page=0, expanded=None):
     if expanded in active:
         return [(expanded, (0, 2, width, max(1, height-5)))], 1, 0
     wide = width >= 110
-    if wide and set(DEFAULT).issubset(enabled):
-        extra = [p for p in PANELS if p in enabled and p not in DEFAULT]
-        pages = max(1, (len(extra)+1)//2)
+    area = max(1, height-5)
+    if wide and set(PRIMARY).issubset(enabled):
+        base = ["rdma"] + (["network"] if "network" in enabled else [])
+        extra = [panel for panel in active if panel not in PRIMARY and panel not in base]
+        if "nvlink" in extra:
+            extra.remove("nvlink")
+            extra.insert(0, "nvlink")
+        slots = 3 - len(base)
+        pages = max(1, (len(extra)+slots-1)//slots)
         page %= pages
-        companions = extra[page*2:(page+1)*2]
-        area = max(1, height-5)
         top = area//2
         result = []
         for column, panel in enumerate(("gpu", "vram", "power")):
             left, right = width*column//3, width*(column+1)//3
             result.append((panel, (left, 2, right-left, top)))
-        lower = ["rdma"]+companions
+        lower = base + extra[page*slots:(page+1)*slots]
         for column, panel in enumerate(lower):
             left, right = width*column//len(lower), width*(column+1)//len(lower)
             result.append((panel, (left, 2+top, right-left, area-top)))
         return result, pages, page
+    if width >= 80 and height >= 23 and set(PRIMARY).issubset(enabled) and "network" in enabled:
+        remaining = set(enabled) - {"gpu", "rdma", "network"}
+        _, extra_pages, _ = layout(remaining, width, height)
+        pages = 1 + extra_pages
+        page %= pages
+        if page:
+            panels, _, _ = layout(remaining, width, height, page-1)
+            return panels, pages, page
+        top, left = area//2, width//2
+        return [("gpu", (0, 2, width, top)),
+                ("rdma", (0, 2+top, left, area-top)),
+                ("network", (left, 2+top, width-left, area-top))], pages, page
     if not wide:
         priority = ("gpu", "rdma", "vram", "cpu", "memory", "network", "disk", "top")
         active.sort(key=lambda p: priority.index(p) if p in priority else len(priority)+list(PANELS).index(p))
-    area = max(1, height-5)
     columns = 2 if wide else 1
     rows = min(2 if wide else 3, max(1, area // 9))
     capacity = rows * columns

@@ -103,3 +103,12 @@ else:
                     d.close()
             self.assertTrue(all(p.poll() is not None for p in procs))
             self.assertTrue(all(not t.is_alive() for t in threads))
+
+    def test_nvlink_panel_separates_baseline_and_disabled_collection(self):
+        for status, message in (("warmup", "Collecting NVLink baseline"),
+                                ("disabled", "try --gpu-advanced")):
+            d = Dashboard(["nvlink"])
+            rows = [metric("gpu", U, f"nvlink_{direction}", None, "B/s", status=status)
+                    for direction in ("rx", "tx")]
+            d.update(dict(monotonic=1, boot_id="test", metrics=rows))
+            self.assertIn(message, d.frame(120, 30).text())

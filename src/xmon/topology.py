@@ -1,11 +1,39 @@
 """Observed associations, not interface-name or GPU-model guesses."""
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 import re
 import subprocess
 from .core import read
 
 PCI = re.compile(r"^[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\.[0-7]$")
+
+
+# Verified on Supermicro and Aivres/KAYTUS HGX B300.
+_NVSWITCH_BRIDGE = ("0x15b3", "0x1021", "0x15b3", "0x1113")
+
+
+@lru_cache(maxsize=128)
+def _switch_management_vpd(path, inode):
+    try:
+        # Fabric Manager uses SW_MNG to identify the management bridge.
+        with path.open("rb") as stream:
+            return b"SW_MNG" in stream.read(32768)
+    except OSError:
+        return False
+
+
+def rdma_role(device, identity):
+    if identity == _NVSWITCH_BRIDGE:
+        return "nvswitch-management"
+    if identity[0] == "0x15b3":
+        vpd = device / "vpd"
+        try:
+            if _switch_management_vpd(vpd, vpd.stat().st_ino):
+                return "nvswitch-management"
+        except OSError:
+            pass
+    return "unknown"
 
 
 def current_config(text):
@@ -49,9 +77,13 @@ def discover(sys="/sys", probe=False, runner=subprocess.run):
                 phys_port_name=read(path / "phys_port_name"),
                 phys_switch_id=read(path / "phys_switch_id"),
                 device_path=str((path / "device").resolve())))
+        identity = tuple(read(resolved / field) for field in
+                         ("vendor", "device", "subsystem_vendor", "subsystem_device"))
         entries.append(dict(rdma=dev.name, pci=pci, parent_pf=pf,
             function="VF" if pf != pci else "PF-or-auxiliary",
-            device_id=read(dev / "device/device"), node_guid=read(dev / "node_guid"),
+            vendor_id=identity[0], device_id=identity[1],
+            subsystem_vendor_id=identity[2], subsystem_device_id=identity[3],
+            role=rdma_role(resolved, identity), node_guid=read(dev / "node_guid"),
             ports=ports, netdevs=interfaces))
     links = physical_links(sys)
     configs = {}

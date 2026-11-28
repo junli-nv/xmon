@@ -21,12 +21,12 @@ Use synthetic examples. Include provenance links and explicit validation limits.
 Run PYTHONPATH=src python3 -m unittest discover -s tests -v and git diff --check.
 Use junli-nv <junliz@nvidia.com> as the Git commit author.
 
-The default UI is GPU utilization + GPU memory + IB/RoCE + GPU power time plots.
-All twelve panels, including GPU/VRAM/RDMA and processes, toggle independently.
+The default UI is GPU utilization + GPU memory + IB/RoCE + GPU power + OS network + NVLink time plots.
+All fourteen panels, including GPU/VRAM/RDMA and processes, toggle independently.
 Do not regress to a flat metric table or per-row relative sparklines.
 Test small-screen layout, shared axes, units, time windows, gaps and legends.
 Process display is read-only and opt-in; never inspect command-line arguments.
 
-Advanced GPU contract: read [GPU coverage](docs/GPU-COVERAGE.en.md). DCGM profiling requires explicit --gpu-advanced; never enable it through visibility toggles. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all twelve toggles.
+Advanced GPU contract: read [GPU coverage](docs/GPU-COVERAGE.en.md). DCGM profiling requires explicit --gpu-advanced; never enable it through visibility toggles. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all fourteen toggles.
 
-Wide composition: at most six tiles per page. Default GPU utilization/used VRAM/power stay above IB. Enabling NVLink or another panel splits the lower row rather than replacing the dashboard; additional panels page only below. Keep the GPU row and IB when paging. Only Enter explicitly expands. Test keyboard-driven models and rendered frames.
+Wide composition: at most six tiles per page. Default GPU utilization/used VRAM/power stay above IB/RoCE, OS network, and NVLink. Additional panels share the third lower-row position through pagination. Keep the GPU row and both network panels when paging. Only Enter explicitly expands. Test keyboard-driven models and rendered frames.

@@ -21,7 +21,7 @@ cd xmon
 不访问外网，也不需要启动 Web 服务。`report.json` 则供第三方 NMON Visualizer 导入；
 只有使用那个第三方程序才需要它自己的 Java 运行环境。
 
-默认显示 **GPU 利用率、显存、IB/RoCE 带宽和 GPU 功耗** 四个趋势面板。
+默认显示 **GPU 利用率、显存、GPU 功耗、IB/RoCE 带宽、普通以太网和 NVLink** 六个趋势面板。
 曲线带数值刻度、实际时间轴和设备图例；GPU 利用率固定 0–100%，显存用 GiB，
 IB/RoCE 用 Gb/s。RX 实线、TX 虚线，共用刻度便于比较。
 
@@ -32,6 +32,8 @@ IB/RoCE 用 Gb/s。RX 实线、TX 虚线，共用刻度便于比较。
 ./xmon replay examples/dashboard.jsonl.gz --speed 10
 ```
 
+普通以太网图优先显示活跃物理口的 RX/TX 趋势（GB/s）。更小的终端还提供一行 `Ethernet/OS` 平均速率。`Ethernet/OS` 包含启用 RoCE 的物理以太网口，使用 Linux 网口计数。IB/RoCE 面板单独展示 RDMA 或物理口计数。按 `n` 开关逐接口网络图表。
+
 | 按键 | 显示/隐藏的面板 | 默认 |
 |---|---|---|
 | g | GPU 利用率 | 开启 |
@@ -39,17 +41,21 @@ IB/RoCE 用 Gb/s。RX 实线、TX 虚线，共用刻度便于比较。
 | i | IB/RoCE 带宽 | 开启 |
 | w | GPU 功耗（W） | 开启 |
 | h | GPU 温度（C） | 关闭 |
+| f | GPU SM 主频（MHz） | 关闭 |
 | e | Tensor 活跃率 | 关闭 |
-| l | NVLink 带宽 | 关闭 |
+| l | NVLink 带宽 | 开启 |
 | c | CPU | 关闭 |
 | m | 系统内存 | 关闭 |
-| n | 普通网络 | 关闭 |
+| n | 普通网络 | 开启 |
 | d | 磁盘 I/O | 关闭 |
 | t | 进程表 | 关闭 |
+| j | GPU Xid / ECC 错误 | 关闭 |
+
+`Tab` 选中 GPU 面板，再按 `s` 在该面板的细分指标间切换。NVLink 用 `b` 轮换整机、逐卡、逐链路带宽和逐链路 RX 错误。若需在其他面板打开时仍录制链路明细，启动时加 `--nvlink-details --save run.jsonl.gz`。
 
 所有面板都可以再次按同一个键隐藏。`Tab` 选中面板，`Enter` 放大/还原，
 `PgUp/PgDn` 翻仪表盘页，`[`/`]` 翻设备页，`+/-` 缩放 10–600 秒时间窗口。
-带宽每页最多四个端口，避免多条 RX/TX 曲线挤在一起。
+逻辑 IB/RoCE 先显示链路已启用的端口，再按实报链路速率从高到低排列。每页容量由图表宽高和图例长度决定，放不下的端口用 `[` / `]` 翻页。
 `p` 切换逻辑 RDMA 与物理 PF，`a` 恢复默认面板，`?` 查看帮助，`q` 退出。
 空格冻结显示，采集和保存继续。建议终端至少 120×40；
 80×24 时首页优先 GPU 利用率和 IB，显存仍开启，下一页可见。
@@ -94,7 +100,7 @@ GPU/HWMP/SWMP 夹具测试不等于所有实际硬件均已认证，验收范围
 
 `--gpu-advanced` 明确启用可选 DCGM 性能计数器，需要已有 dcgmi 与可用的
 host engine、相应权限和硬件支持；可能与其他 profiler 争用，默认不开启。
-xmon 不启动 host engine 或测试负载。仅打开 e/l 面板不会隐式启用 profiling。
+xmon 不启动 host engine 或测试负载。按 `l` 可直接查看 NVML 提供的 NVLink 速率，首个样本用于建立基线。Tensor/FP 和 NVML 缺字段时的 DCGM 回退需显式使用 `--gpu-advanced`。
 未启用、预热、不可用、过期均保留缺测，不拿 GPU busy 代替 Tensor 活跃率。
 
 NVLink 默认节点汇总，`b` 切换逐 GPU；RX 实线、TX 虚线，单位为十进制 GB/s。
@@ -107,8 +113,8 @@ NVLink 默认节点汇总，`b` 切换逐 GPU；RX 实线、TX 虚线，单位�
 [节点 NVLink 预览](docs/previews/nvlink.svg) ·
 [逐 GPU 预览](docs/previews/nvlink-gpu.svg)
 
-宽终端默认上排依次为 GPU 利用率、已用显存、GPU 功耗；下排 IB/RoCE 占满整行。额外面板与 IB 共用下排；按 l 后为 IB/NVLink 两块，再开一个则下排三块，每页最多六块。更多面板在下排分页，上排 GPU 和 IB 保留。Tab/Enter 可放大；小屏保留分页。窄显存图例四舍五入至 GiB 整数，放大后显示一位小数。
+宽终端上排显示 GPU 利用率、显存和功耗，下排并列 IB/RoCE、普通网络和 NVLink。启用其他面板后，它们与 NVLink 共用第三个下排位置，按页切换。80×24 的首页显示 GPU 利用率及两张网络图，其他 GPU 图可翻页查看。Tab/Enter 可放大。窄显存图例用 GiB 整数，放大后显示一位小数。
 
-IB/RoCE 坐标轴和所有端口图例统一为 Gb/s，所有端口、RX/TX 共用当前窗口刻度。低流量使用足够小数位，如 0.00002 Gb/s，不用科学计数法，也不截成 0.0。逻辑/物理、分页、冻结及回放一致；原始速率仍保存为 B/s。
+IB/RoCE 坐标轴、图例和纯文本摘要以 Gb/s 显示一位小数。图例和摘要分别显示当前窗口内有效 RX、TX 样本的平均值，默认窗口为 60 秒。缺测不计入平均，无有效样本显示 `-`。曲线沿用原始采样，录制与导出保留原始精度。
 
 [低流量预览 / Low-traffic preview](docs/previews/low-bandwidth.svg)

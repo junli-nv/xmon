@@ -10,7 +10,7 @@
 - 保留 GPU UUID 和观察到的 PCI/PF/VF/端口/GID 身份。
 - 不靠接口名、GPU 型号或 VF 存在猜 HWMP/SWMP；不把 Next Boot 当 Current。
 - 不自动相加 PF/VF/物理口或不同优先级的统计。
-- 默认面板为 GPU 利用率、显存、GPU 功耗、IB/RoCE；十二类面板均独立开关。
+- 默认面板为 GPU 利用率、显存、GPU 功耗、IB/RoCE、普通网络和 NVLink；十四类面板均独立开关。
 - 不得退回平铺指标或逐行相对火花线；验证轴、单位、时间窗、缺测、图例和小屏分页。
 - 进程表只读且按需启用，不读取进程命令行参数。
 - 所有公开解析器支持 -x/--debug；帮助以可解析的典型 Examples 结尾；调试写 stderr。
@@ -21,6 +21,6 @@
 - 发布前运行 PYTHONPATH=src python3 -m unittest discover -s tests -v 与 git diff --check。
 - 提交作者使用 junli-nv <junliz@nvidia.com>；未完成事项保留在双语路线图。
 
-高级 GPU 约束：参见 [覆盖清单](docs/GPU-COVERAGE.md)。仅显式 --gpu-advanced 可启用 DCGM profiling，面板开关不得隐式启用。必须验证 UUID、分别汇总 TX/RX、枚举失败、缺测、过期、子进程清理及十二类面板开关。
+高级 GPU 约束：参见 [覆盖清单](docs/GPU-COVERAGE.md)。仅显式 --gpu-advanced 可启用 DCGM profiling，面板开关不得隐式启用。必须验证 UUID、分别汇总 TX/RX、枚举失败、缺测、过期、子进程清理及十四类面板开关。
 
-宽屏组合布局每页最多六块：默认上排 GPU 利用率/已用显存/功耗，下排 IB。启用 NVLink 等面板须分割下排，不得跳到只有新面板的页面；更多面板仅在下排分页。默认 GPU 三图和 IB 在分页中保留，只有 Enter 可显式放大。必须用按键后的模型与画布回归验证。
+宽屏组合布局每页最多六块：默认上排 GPU 利用率/已用显存/功耗，下排为 IB/RoCE、普通网络和 NVLink。额外面板与 NVLink 共用下排第三个位置，不得跳到只有新面板的页面；更多面板仅在下排分页。默认 GPU、IB/RoCE 和普通网络图在分页中保留，只有 Enter 可显式放大。必须用按键后的模型与画布回归验证。

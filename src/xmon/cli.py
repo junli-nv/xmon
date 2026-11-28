@@ -32,7 +32,7 @@ def debug_flag(parser):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Examples\n  xmon\n  xmon --save run.jsonl.gz\n  xmon --gpu-advanced --panels gpu,vram,rdma,power,temperature,tensor,nvlink\n  xmon --panels gpu,vram,rdma,top\n  xmon -x --interval 2 --count 300 --save run.jsonl\n  xmon replay run.jsonl\n  xmon export run.jsonl -o report.html")
+        epilog="Examples\n  xmon\n  xmon --save run.jsonl.gz\n  xmon --gpu-advanced --panels gpu,vram,rdma,power,temperature,tensor,nvlink\n  xmon --panels gpu,vram,rdma,top\n  xmon --panels gpu,clock\n  xmon -x --interval 2 --count 300 --save run.jsonl\n  xmon replay run.jsonl\n  xmon export run.jsonl -o report.html")
     debug_flag(p)
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--interval", type=positive, default=1, help="seconds between samples (default 1)")
@@ -40,7 +40,9 @@ def parser():
     p.add_argument("--save", help="record JSONL or .jsonl.gz; refuse overwrite")
     p.add_argument("--plain", action="store_true", help="plain text instead of interactive screen")
     p.add_argument("--panels", type=panel_list, default=list(DEFAULT),
-                   help="visible panels: gpu,vram,rdma,power,temperature,tensor,nvlink,cpu,memory,network,disk,top")
+                   help="visible panels: gpu,vram,rdma,power,temperature,clock,tensor,nvlink,cpu,memory,network,disk,top,errors")
+    p.add_argument("--nvlink-details", action="store_true",
+                   help="collect per-link throughput and error counters even when the detail views are hidden")
     p.add_argument("--gpu-advanced", action="store_true",
                    help="opt in to DCGM Tensor/NVLink profiling; requires existing host engine")
     sub = p.add_subparsers(dest="action")
@@ -106,6 +108,7 @@ def main(argv=None):
                 stack.callback(sampler.close)
                 def collect():
                     sampler.processes_enabled = display.wants_processes
+                    sampler.collectors[1].nvlink_details = args.nvlink_details or display.wants_nvlink_details
                     return sampler.sample()
                 iterator = iter(collect, None)
             due, shown, previous = time.monotonic(), 0, None

@@ -21,7 +21,7 @@ class Sampler:
         self.dcgm = DCGM()
         self.gpu_ids = set()
         self.firmware = discover(probe=True)["firmware"]
-        self.collectors = [Linux(self.rates), GPU(), RDMA(self.rates)]
+        self.collectors = [Linux(self.rates), GPU(rates=self.rates), RDMA(self.rates)]
 
     def close(self):
         self.dcgm.close()
@@ -62,4 +62,6 @@ class Sampler:
                     monotonic=started, collection_seconds=time.monotonic()-started,
                     metrics=rows, issues=issues,
                     gpu_inventory_complete=self.collectors[1].inventory_complete,
+                    gpu_devices=self.collectors[1].devices,
+                    gpu_xid_events=self.collectors[1].xid_events,
                     topology=dict(discover(), firmware=self.firmware), processes=processes)

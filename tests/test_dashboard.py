@@ -40,11 +40,11 @@ class DashboardTests(unittest.TestCase):
         self.assertFalse(d.enabled)
         self.assertIn("All panels hidden", d.frame().text())
 
-    def test_narrow_screen_keeps_gpu_and_ib_on_first_page(self):
+    def test_narrow_screen_keeps_gpu_ib_and_network_on_first_page(self):
         d = self.dashboard
         panels, pages, _ = layout(d.enabled, 80, 24)
-        self.assertEqual({p for p, _ in panels}, {"gpu", "rdma"})
-        self.assertEqual(pages, 2)
+        self.assertEqual({p for p, _ in panels}, {"gpu", "rdma", "network"})
+        self.assertEqual(pages, 3)
         d.frame(80, 24)
         d.key("PGDN")
         self.assertIn("GPU memory", d.frame(80, 24).text())
@@ -91,35 +91,41 @@ class DashboardTests(unittest.TestCase):
         d.key("M")
         self.assertEqual(d.sort, "memory")
 
-    def test_wide_default_has_three_gpu_charts_above_full_width_rdma(self):
+    def test_wide_default_has_three_gpu_charts_above_rdma_and_network(self):
         for width, height in ((120, 40), (160, 48)):
             panels, pages, page = layout(DEFAULT, width, height)
             rects = dict(panels)
             self.assertEqual(set(rects), set(DEFAULT))
             self.assertEqual({rects[p][1] for p in ("gpu", "vram", "power")}, {2})
             self.assertEqual(rects["rdma"][0], 0)
-            self.assertEqual(rects["rdma"][2], width)
+            self.assertEqual(rects["rdma"][2], width//3)
+            self.assertEqual(rects["network"][0], width//3)
+            self.assertEqual(rects["nvlink"][0], width*2//3)
             self.assertGreater(rects["rdma"][1], 2)
             self.assertEqual((pages, page), (1, 0))
             extra = set(DEFAULT)|{"temperature", "tensor"}
             first, total, _ = layout(extra, width, height)
-            self.assertEqual({p for p, _ in first}, extra)
-            self.assertEqual(total, 1)
+            self.assertEqual({p for p, _ in first}, set(DEFAULT))
+            for page, panel in enumerate(("temperature", "tensor"), 1):
+                visible, _, _ = layout(extra, width, height, page=page)
+                self.assertEqual({p for p, _ in visible}, (set(DEFAULT)-{"nvlink"})|{panel})
+            self.assertEqual(total, 3)
 
     def test_nvlink_toggle_splits_ib_without_replacing_gpu_panels(self):
         d = self.dashboard
         d.frame(160, 48)
         before = dict(d.panels()[0])
         d.key("l")
+        self.assertNotIn("nvlink", dict(d.panels()[0]))
+        d.key("l")
         after = dict(d.panels()[0])
         self.assertEqual(set(after), set(DEFAULT)|{"nvlink"})
         for panel in ("gpu", "vram", "power"):
             self.assertEqual(after[panel], before[panel])
-        self.assertEqual(after["rdma"][2], 80)
-        self.assertEqual(after["nvlink"], (80, after["rdma"][1], 80, after["rdma"][3]))
+        self.assertEqual(after["rdma"][2], 53)
+        self.assertEqual(after["nvlink"], (106, after["rdma"][1], 54, after["rdma"][3]))
         self.assertIsNone(d.expanded)
         self.assertEqual(d.panels()[1], 1)
-        d.key("l")
         self.assertEqual(dict(d.panels()[0]), before)
 
     def test_six_tile_limit_keeps_gpu_row_and_ib_when_paging(self):
@@ -131,8 +137,91 @@ class DashboardTests(unittest.TestCase):
         for page in range(pages):
             visible = dict(layout(PANELS, 160, 48, page)[0])
             self.assertLessEqual(len(visible), 6)
-            self.assertTrue(set(DEFAULT).issubset(visible))
+            self.assertTrue((set(DEFAULT)-{"nvlink"}).issubset(visible))
+            self.assertEqual("nvlink" in visible, page == 0)
             for panel in ("gpu", "vram", "power"):
                 self.assertEqual(visible[panel], anchor[panel])
             seen.update(visible)
         self.assertEqual(seen, set(PANELS))
+
+    def test_default_ethernet_footer_includes_roce_netdevs_and_uses_window_average(self):
+        from xmon.core import metric
+
+        dashboard = Dashboard()
+        names = ("eth0", "eth1", "eth2", "gid-rdma", "physical-rdma", "eth-down", "virtual")
+        for tick, rate in ((1, 1e9), (2, 3e9)):
+            rows = []
+            for name in names:
+                if name != "virtual":
+                    rows.append(metric("netdev", name, "physical_ethernet_up", int(name != "eth-down"), "bool"))
+                rows.extend(metric("netdev", name, f"{direction}_bytes_per_s", rate, "B/s")
+                            for direction in ("rx", "tx"))
+            dashboard.update(dict(monotonic=tick, timestamp="test", sequence=tick,
+                                  hostname="SYNTHETIC", metrics=rows, issues=["SYNTHETIC warning"],
+                                  topology={"devices": [{"netdevs": [{"name": "gid-rdma"}]}],
+                                            "physical_ports": [{"netdev": "physical-rdma"}]}))
+        text = dashboard.frame(72, 24).text()
+        self.assertIn("Ethernet/OS 60s avg GB/s | eth0 RX 2.0 TX 2.0 | +4 more", text)
+        self.assertIn("SYNTHETIC warning", text)
+        self.assertIn("IB / RoCE bandwidth", text)
+        self.assertIn("gid-rdma RX 2.0 TX 2.0", dashboard.summary())
+        self.assertIn("physical-rdma RX 2.0 TX 2.0", dashboard.summary())
+        self.assertIn("Network throughput", dashboard.frame(80, 24).text())
+        self.assertIn("Network throughput", dashboard.frame(120, 40).text())
+        dashboard.key("n")
+        self.assertNotIn("Network throughput", dashboard.frame(120, 40).text())
+        dashboard.key("a")
+        self.assertIn("Network throughput", dashboard.frame(120, 40).text())
+
+    def test_sm_clock_is_an_optional_per_gpu_mhz_chart(self):
+        d = self.dashboard
+        self.assertNotIn("clock", d.enabled)
+        d.key("f")
+        text = d.frame(160, 48).text()
+        self.assertIn("GPU SM clock", text)
+        self.assertIn("MHz", text)
+        series = d.history.series("clock")
+        self.assertEqual([row["label"] for row in series], [f"GPU{i}" for i in range(8)])
+        self.assertTrue(all(row["points"][-1][1] > 1000 for row in series))
+        d.key("f")
+        self.assertNotIn("GPU SM clock", d.frame(160, 48).text())
+
+        old = Dashboard(["clock"])
+        sample = next(demo_samples(1))
+        sample["metrics"] = [row for row in sample["metrics"] if row["name"] != "sm_clock"]
+        old.update(sample)
+        self.assertIn("N/A (no telemetry)", old.summary())
+
+    def test_each_gpu_detail_view_plots_its_own_metric(self):
+        from xmon.core import metric
+        from xmon.history import GPU_VIEWS
+
+        for panel, views in GPU_VIEWS.items():
+            d = Dashboard([panel])
+            sample = next(demo_samples(1))
+            sample["metrics"].extend(metric("gpu", "GPU-fixture", field, 82, "fixture",
+                                            source="NVML GPU9") for field, _ in views)
+            d.update(sample)
+            d.frame(120, 40)
+            for field, title in views:
+                d.key("s")
+                self.assertIn(title, d.frame(120, 40).text())
+                self.assertTrue(any(row["entity"] == "GPU-fixture" for row in d.history.series(field)))
+                self.assertIn(title, d.summary())
+
+    def test_nvlink_link_and_error_views_use_distinct_units(self):
+        from xmon.core import metric
+
+        d = Dashboard(["nvlink"])
+        data = next(demo_samples(1))
+        data["metrics"].extend((
+            metric("nvlink-link", "fixture/L17", "nvlink_rx", 2e9, "B/s", source="NVML GPU2 L17"),
+            metric("nvlink-link", "fixture/L17", "rx_errors", 3, "events", source="NVML GPU2 L17"),
+        ))
+        d.update(data)
+        d.key("b")
+        d.key("b")
+        self.assertIn("GPU2 L17 RX 2.0", d.frame(120, 40).text())
+        d.key("b")
+        self.assertIn("GPU2 L17 3.0events", d.frame(120, 40).text())
+        self.assertIn("RX errors", d.frame(120, 40).text())

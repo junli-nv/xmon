@@ -20,6 +20,7 @@ def demo_samples(count=90):
             add("gpu", entity, "memory_total", 186*1024**3, "B", source)
             add("gpu", entity, "memory_used", (80+gpu*7+index*.25)*1024**3, "B", source)
             add("gpu", entity, "power", 600+gpu*20, "W", source)
+            add("gpu", entity, "sm_clock", 1350 + 30*gpu + 60*math.sin(index/9), "MHz", source)
             add("gpu", entity, "temperature", 55+gpu+8*math.sin(index/16), "C", source)
             add("gpu", entity, "tensor_active", 35+gpu*3+20*math.sin(index/12+gpu*.3), "%", source)
             for direction in ("rx", "tx"):
@@ -37,6 +38,7 @@ def demo_samples(count=90):
         add("cpu", "total", "busy_pct", 20+12*math.sin(index/10), "%")
         add("memory", "RAM", "total", 1024*1024**3, "B")
         add("memory", "RAM", "used", (300+index)*1024**3, "B")
+        add("netdev", "eth-example", "physical_ethernet_up", 1, "bool")
         for field in ("rx_bytes_per_s", "tx_bytes_per_s"):
             add("netdev", "eth-example", field, (100+index)*1e6, "B/s")
         for field in ("read_bytes_per_s", "write_bytes_per_s"):

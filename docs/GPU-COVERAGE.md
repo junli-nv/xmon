@@ -8,10 +8,10 @@
 | gpumon 指标 | xmon 来源 / 字段 | 状态 |
 |---|---|---|
 | name | NVML，保留于 source | 已实现 |
-| pci_busid | 需补 GPU PCI 身份字段 | 待补 |
-| sm_clock / memory_clock | NVML，MHz | 已实现、可录制导出 |
+| pci_busid | NVML PCI BDF，按 GPU UUID 写入录制的 `gpu_devices` | 已采集 |
+| sm_clock / memory_clock | NVML，MHz | SM 主频可按 `f` 查看逐卡趋势；二者均可录制和导出 |
 | gpu_temp | NVML temperature，C；h 面板 | 已实现 |
-| memory_temp | 不以核心温度代替 | 待补 |
+| memory_temp | NVML 显存温度字段 82，°C | 已采集，可录制和导出 |
 | enforced_power_limit / power_usage | NVML，W；w 面板显示功耗 | 已实现 |
 | gpu_utilization | gpu_busy，%；g 面板 | 已实现 |
 | mem_copy_utilization | memory_busy，%；不是容量占比 | 已实现 |
@@ -19,12 +19,12 @@
 | Tensor 总活跃率 | DCGM 1004 tensor_active，%；e 面板 | 显式高级采集 |
 | tensor_imma_active / tensor_hmma_active | DCGM 1013 / 1014，% | 显式高级采集 |
 | fp64_active / fp32_active | DCGM 1006 / 1007，% | 显式高级采集 |
-| NVLink 带宽 | DCGM 1011 / 1012 nvlink_tx / rx，B/s | 显式高级采集；l 面板 |
-| 旧 nvlink_bandwidth_total / throughput_total | 不猜旧字段单位，不当作 1011/1012 | 不直接复用 |
-| NVLink 各类错误计数 | 需按链路代际验证字段和作用域 | 待补 |
+| NVLink 带宽 | NVML 141 / 140 原始整卡计数差分；可选 DCGM 1011 / 1012 回退 | 默认采集；l 面板 |
+| 旧 NVLink 汇总字段 | 同时录制载荷与含开销的 RX/TX，分方向保留；按新字段名区分 | 使用 `--nvlink-details` |
+| NVLink 错误计数 | NVML 逐链路及同类型完整整卡总计；`b` 查看逐链路 RX 错误趋势 | 已在 HGX B300 验证 |
 | ECC volatile SBE / DBE | NVML ecc_corrected / uncorrected，累计 events | 已实现 |
 | ECC aggregate SBE / DBE | NVML 对应 _aggregate，累计 events | 已实现 |
-| xid_errors | 需补事件来源及语义 | 待补 |
+| xid_errors | NVML 本次会话 Xid 边沿事件和逐卡计数；`j` 面板 | 已验证订阅；实际 Xid 尚未出现 |
 
 高级采集使用已有 dcgmi 与 host engine。三组持久连接隔离 Tensor 总量、NVLink、
 额外 Tensor/FP 指标的 watch 失败。可选组不支持时不能影响基础 NVML 和主曲线。
@@ -45,3 +45,5 @@ NVLink 原始逐卡值和节点逐方向汇总均保存。任一卡缺测或 GPU
 - [DCGM 字段定义](https://docs.nvidia.com/datacenter/dcgm/latest/dcgm-api/dcgm-api-field-ids.html)
 - [指标语义](https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html)
 - [GPU 身份](https://docs.nvidia.com/datacenter/dcgm/latest/learn/core-services/entities-and-groups.html)
+
+NVML 的 141/140 是包含协议开销的原始 KiB 累计值，按实际单调时间差换算为 B/s。首帧与计数器重置均不按零处理。
