@@ -136,3 +136,7 @@ CPU 面板逐个显示 `/proc/stat` 中的逻辑 CPU（CPU0、CPU1……），�
 所有数值显示使用普通十进制，不使用科学计数法；终端和 HTML 报告坐标轴的大数使用千位分隔，轴宽随数值长度调整。录制中的原始数值保持不变。
 
 Tab / Shift+Tab 向后/向前循环选择面板，放大时也支持反向切换。内存面板默认显示 Total、Used、Available、Free、Cache、Buffers；选中内存后按 s 依次切换活动状态、Swap 容量、换入换出及分页 I/O（MiB/s）、缺页速率（events/s）。缺测显示 N/A。磁盘 R 为实线，W 为沿路径均匀分段的虚线，速率显示三位小数（MiB/s）。
+
+## 可选后台采集
+
+`./xmon --list-collectors` 查看采集组。用 `--collect` 按组选择，`--headless --save` 只录制不绘图，`--pid` 限定目标进程。详见 [后台采集](docs/COLLECTION.md)。

@@ -60,7 +60,7 @@ separate live evidence when hardware is available. Update both language
 versions and version the schema when meaning changes.
 
 UI visibility normally does not change recorded data; optional process
-collection is enabled only while its panel is enabled. Default GPU/VRAM/RDMA/power/OS network/NVLink
+collection follows its panel by default; explicit --collect processes enables independent background collection. Default GPU/VRAM/RDMA/power/OS network/NVLink
 plots and all fourteen independent toggles are required. Do not revert to a
 flat metric dump or relative per-row sparklines. Test 8 GPUs/8 ports at
 80x24, 120x40 and 160x48, all panels hidden, pagination, expansion, freeze,

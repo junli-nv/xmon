@@ -186,3 +186,7 @@ The CPU panel shows each logical CPU from `/proc/stat` (CPU0, CPU1, ...) in nume
 Numeric displays use ordinary decimal notation, never scientific notation. Terminal and HTML axes group large numbers and adapt their width to the labels. Raw recorded values are unchanged.
 
 Tab / Shift+Tab cycles forward/backward through panels, including expanded views. Memory defaults to Total, Used, Available, Free, Cache, and Buffers. Focus memory and press s to cycle activity, swap capacity, paging/swap I/O (MiB/s), and page faults (events/s). Missing data stays N/A. Disk reads are solid and writes are dashed along the curve path, with three decimal places in MiB/s.
+
+## Optional background collection
+
+Use `./xmon --list-collectors` to list groups, `--collect` to select them, `--headless --save` to record without rendering, and `--pid` to restrict processes. See [background collection](docs/COLLECTION.en.md).

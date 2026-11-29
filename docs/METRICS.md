@@ -74,3 +74,5 @@ CPU 采集同时保留 total 与各逻辑 CPU 的 busy_pct/wait_pct。CPU 图表
 内存使用 /proc/meminfo 原字段：Cache 为 Cached，Reclaimable 单列 SReclaimable；Available 不等于 Free，各项有重叠，不能相加。Used 保持 MemTotal - MemAvailable。活动视图包含 Active/Inactive、Dirty/Writeback、Anon、Mapped、Shared、Slab、Reclaimable、SwapCached、Committed/CommitLimit。Swap used 为 SwapTotal - SwapFree。pswpin/pswpout 按实际系统页大小转为 B，pgpgin/pgpgout 按 KiB 转为 B；按单调时间差计算速率。pgfault/pgmajfault 为 events/s。首次、计数下降及缺测不伪造零值。依据：[Linux proc](https://www.kernel.org/doc/html/v6.12/filesystems/proc.html)。
 
 CPU busy 直接累加非 idle/iowait 分量，避免浮点相减生成负利用率。五秒平均使用当前窗口的稳定求和，不保留过期样本的浮点残差；真实零与缺测仍分开。
+
+可选通用采集的来源、状态、单位和公式见 [后台采集](COLLECTION.md)。新增字段保持 xmon/1 的加法兼容；CPU 时间、I/O 字节、系统调用字节和命名空间作用域均不混用。cgroup CPU 100% 表示一个逻辑 CPU，可能超过 100%。

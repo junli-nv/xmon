@@ -77,3 +77,17 @@ Self-check: 85 Python tests (84 passed, one opt-in browser test skipped),
 Short tests and CI do not replace soak recording, disk-full, hotplug/driver-reload,
 known-load comparisons, or native crash root-cause validation.
 The GPU/HWMP/SWMP, actual NMONVisualizer import, and long-term performance items above remain open.
+
+## Background collection implementation status (supersedes collection gaps above)
+
+- [x] Group selection, all/default/exclusions, headless recording, PID selection.
+- [x] CPU states, scheduling, disk details, network packets/errors/drops/TCP/UDP.
+- [x] Filesystem capacity/inodes, bounded queries and observation timestamps.
+- [x] Generic process resource/state/I/O metrics independent of visible panels.
+- [x] Asynchronous sensors/freshness, PSI, cgroup v2 and v1 own subset, NFS, NUMA/huge pages.
+- [x] Selection/source/timing metadata, JSONL readback, HTML/NMON JSON export.
+- [ ] Dedicated terminal views, filtering/search and saved preferences: deferred per user request.
+- [ ] Effective ancestor cgroup limits/full v1 I/O; NFS operation names and per-mount RPC latency.
+- [ ] Per-field expressions, rotation/indexing, large process-scale and soak validation.
+
+See [background collection](COLLECTION.en.md). Existing GPU native-crash root-cause and HWMP/SWMP/soak qualifications remain open.

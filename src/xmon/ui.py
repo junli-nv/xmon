@@ -101,3 +101,19 @@ class Display:
             if remaining <= 0:
                 return True
             time.sleep(min(.05, remaining))
+
+
+class HeadlessDisplay:
+    """Recording only: no curses, summaries, or chart history."""
+    wants_processes = False
+    wants_nvlink_details = False
+
+    def close(self):
+        pass
+
+    def show(self, sample):
+        pass
+
+    def wait(self, seconds):
+        time.sleep(max(0, seconds))
+        return True
