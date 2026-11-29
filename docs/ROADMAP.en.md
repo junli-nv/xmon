@@ -45,3 +45,35 @@ Keep site captures, host identities, configurations and credentials private.
 
 Close each item with implementation, regression tests, live evidence and
 remaining limitations; update both languages together.
+
+## 2026-11-29: general monitoring baseline audit
+
+Compared against [nmon Linux](https://nmon.sourceforge.io/pmwiki.php),
+[btm features](https://github.com/ClementTsang/bottom),
+[btm disk columns](https://github.com/ClementTsang/bottom/blob/main/docs/content/configuration/config-file/disk-table.md),
+and [btm process columns](https://github.com/ClementTsang/bottom/blob/main/docs/content/configuration/config-file/processes.md).
+This is a source, view-mapping, and test audit, not a claim of full feature parity.
+PSI and cgroups are additional modern Linux requirements, not features attributed to both comparators.
+
+| Area | Current coverage | Outstanding | Priority |
+|---|---|---|---|
+| CPU | Per-logical-CPU busy; total and iowait collected; negative-zero root causes fixed | iowait not shown; separate user/system/nice/irq/softirq/steal not emitted; no aggregate/per-core switch | P0 |
+| Scheduling | No dedicated collector | Load 1/5/15, running/blocked queues, context switches, forks, interrupts, uptime | P0 |
+| Disk | Per-device read/write throughput and byte counters | Read/write IOPS, request size, completion latency, queue, busy; busy is not NVMe saturation | P0 |
+| Filesystems | Not collected | Mount/device, total/used/available/percent, inodes; timeout isolation for remote mounts | P0 |
+| OS network | Per-interface RX/TX bytes/rates and physical link status | Packets/errors/drops and packet rates; capacity/utilization; TCP retransmits must retain host scope | P0 |
+| Processes | PID, name, user, CPU, RSS; state saved | State not displayed; missing memory percent, VIRT, swap, threads, CPU time, per-process I/O | P1 |
+| Memory/paging | Capacity/cache/buffers, activity, swap, paging I/O and faults | Basic coverage completed; HugePages/THP and NUMA outstanding | Basic done; extensions P2 |
+| Host resources | GPU clocks/temperatures do not cover host sensors | CPU frequency, CPU/board temperatures, host resource overview | P1 |
+| Pressure/containers | Not collected | CPU/memory/I/O PSI, cgroup quotas/usage/OOM events | P1 |
+| NFS | Not collected | Client/server operations and retransmits; enable for actual NFS use | P1 when used |
+
+Process trees, search/filtering, and saved preferences are P2 interaction work.
+Battery and AIX/POWER-specific data are outside the Linux server baseline.
+Retain read-only process behavior; metric coverage does not require kill actions or full command-line reads.
+
+Self-check: 85 Python tests (84 passed, one opt-in browser test skipped),
+96 panel/subview canvas and decimal-format checks, and live CPU percentage-bound checks passed.
+Short tests and CI do not replace soak recording, disk-full, hotplug/driver-reload,
+known-load comparisons, or native crash root-cause validation.
+The GPU/HWMP/SWMP, actual NMONVisualizer import, and long-term performance items above remain open.

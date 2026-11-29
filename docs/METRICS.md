@@ -72,3 +72,5 @@ IB/RoCE 图和纯文本摘要隐藏已确认的 NVSwitch 管理桥接端口。�
 CPU 采集同时保留 total 与各逻辑 CPU 的 busy_pct/wait_pct。CPU 图表优先逐逻辑 CPU 显示 busy_pct；每条曲线各自以 100% 为满载，不跨 core 相加，也不把逻辑 CPU 当作物理核心。只有总值的旧录制显示 CPU total。
 
 内存使用 /proc/meminfo 原字段：Cache 为 Cached，Reclaimable 单列 SReclaimable；Available 不等于 Free，各项有重叠，不能相加。Used 保持 MemTotal - MemAvailable。活动视图包含 Active/Inactive、Dirty/Writeback、Anon、Mapped、Shared、Slab、Reclaimable、SwapCached、Committed/CommitLimit。Swap used 为 SwapTotal - SwapFree。pswpin/pswpout 按实际系统页大小转为 B，pgpgin/pgpgout 按 KiB 转为 B；按单调时间差计算速率。pgfault/pgmajfault 为 events/s。首次、计数下降及缺测不伪造零值。依据：[Linux proc](https://www.kernel.org/doc/html/v6.12/filesystems/proc.html)。
+
+CPU busy 直接累加非 idle/iowait 分量，避免浮点相减生成负利用率。五秒平均使用当前窗口的稳定求和，不保留过期样本的浮点残差；真实零与缺测仍分开。

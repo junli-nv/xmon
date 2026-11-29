@@ -1,6 +1,7 @@
 """Local Linux procfs collectors. No subprocesses or system changes."""
 from pathlib import Path
 import os
+import math
 import re
 from .core import counter, metric, read
 
@@ -26,10 +27,10 @@ class Linux:
                 delta.append(rate)
                 states.append(state)
             ok = all(s == "ok" for s in states)
-            total = sum(delta) if ok else 0
-            for name, value in (("busy_pct", total - delta[3] - delta[4] if ok else 0),
+            total = math.fsum(delta) if ok else 0
+            for name, value in (("busy_pct", math.fsum(v for i, v in enumerate(delta) if i not in (3, 4)) if ok else 0),
                                 ("wait_pct", delta[4] if ok else 0)):
-                rows.append(metric("cpu", cpu, name, 100 * value / total if total else None,
+                rows.append(metric("cpu", cpu, name, value / total * 100 if total else None,
                                    "%", status="ok" if total else next((s for s in states if s != "ok"), "unavailable"), source="procfs"))
         memory = {}
         for line in (read(self.proc / "meminfo") or "").splitlines():

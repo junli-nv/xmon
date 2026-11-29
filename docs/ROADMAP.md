@@ -40,3 +40,33 @@
 - [ ] 离线进程分析与跨主机报告。
 
 每项完成时记录代码、自动测试、现场证据及剩余限制，并同步英文版。
+
+## 2026-11-29：通用监控基线审计
+
+对照 [nmon Linux](https://nmon.sourceforge.io/pmwiki.php)、
+[btm 功能](https://github.com/ClementTsang/bottom)、
+[btm 磁盘表](https://github.com/ClementTsang/bottom/blob/main/docs/content/configuration/config-file/disk-table.md)
+及 [btm 进程表](https://github.com/ClementTsang/bottom/blob/main/docs/content/configuration/config-file/processes.md)。
+以下为源码、视图映射与测试审查，不表示已完成全部功能对齐。
+PSI、cgroup 是现代 Linux 额外基线，不声称 nmon/btm 均具备。
+
+| 类别 | 当前实际覆盖 | 未尽事项 | 优先级 |
+|---|---|---|---|
+| CPU | 逐逻辑 CPU busy；total 和 iowait 已采集；负零根因已修复 | iowait 未展示；user/system/nice/irq/softirq/steal 未独立输出；缺整机/逐核切换 | P0 |
+| 系统调度 | 尚无独立采集 | load 1/5/15、运行/阻塞队列、上下文切换、fork、interrupt、uptime | P0 |
+| 磁盘 | 每设备读写吞吐及累计字节 | 读写 IOPS、平均请求大小、完成延迟、队列、busy；不得把 busy 等同 NVMe 饱和度 | P0 |
+| 文件系统 | 尚未采集 | 挂载点、设备、total/used/available/%、inode；远程挂载超时隔离 | P0 |
+| 普通网络 | 每接口 RX/TX 字节与速率、物理口链路状态 | packets/errors/drops、包速率、链路容量/占用；TCP 重传须保持主机作用域 | P0 |
+| 进程 | PID、名称、用户、CPU、RSS；状态已保存 | 状态未显示；缺内存百分比、VIRT、Swap、线程数、CPU 时间、进程读写 I/O | P1 |
+| 内存/分页 | total/used/available/free/cache/buffers、活动状态、Swap、分页 I/O、缺页 | 基础已补齐；HugePages/THP、NUMA 尚缺 | 基础完成；扩展 P2 |
+| 主机资源 | 已有 GPU 时钟/温度，但不代表 CPU/主板覆盖 | CPU 频率、CPU/主板温度、主机资源概况 | P1 |
+| 资源压力/容器 | 尚未采集 | CPU/memory/I/O PSI；cgroup 配额、占用和 OOM 事件 | P1 |
+| NFS | 尚未采集 | 客户端/服务端操作与重传；按实际挂载需求启用 | P1（使用 NFS 时） |
+
+进程树、搜索/筛选与偏好保存为 P2 交互改进。电池与 AIX/POWER 专有统计不列为 Linux 服务器通用指标门槛。
+保留只读进程语义，不以补齐指标为由加入 kill 或读取完整命令行参数。
+
+本轮自检：完整 Python 回归 85 项（84 通过、1 项按需浏览器测试跳过）；
+96 组面板/子视图画布边界与数字格式检查通过，现场 CPU 百分比边界检查通过。
+短测与 CI 不能替代长时录制、磁盘耗尽、设备热插拔/驱动重载、已知负载对照及原生崩溃根因验证。
+上方 GPU/HWMP/SWMP、NMONVisualizer 实际导入及长期性能未尽事项继续有效。

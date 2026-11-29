@@ -1,6 +1,7 @@
 """Time-based chart series; display visibility never changes recorded metrics."""
 from collections import defaultdict, deque
 import re
+import math
 from .dcgm import nvlink_totals
 
 DEFAULT_WINDOW, MIN_WINDOW, HISTORY_SECONDS = 60, 10, 600
@@ -79,7 +80,6 @@ def is_count_view(panel, nvlink_mode="node"):
 
 def _rolling_points(values, start, end):
     recent = deque()
-    total = 0.0
     for at, value in values:
         if at <= start - TREND_AVERAGE_SECONDS:
             continue
@@ -87,14 +87,12 @@ def _rolling_points(values, start, end):
             break
         if value is None:
             recent.clear()
-            total = 0.0
         else:
             while recent and recent[0][0] <= at - TREND_AVERAGE_SECONDS:
-                total -= recent.popleft()[1]
-            total = (total if recent else 0.0) + value
+                recent.popleft()
             recent.append((at, value))
         if at >= start:
-            yield at, total / len(recent) if recent else None
+            yield at, math.fsum(v for _, v in recent) / len(recent) if recent else None
 
 
 class History:
