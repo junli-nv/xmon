@@ -51,3 +51,14 @@ Missing or inaccessible values never become zero. Warmup, reset, and unlimited h
 - Per-field selection expressions, recording rotation/indexing, and long-run resource-bound validation remain open.
 
 References: [disk counters](https://docs.kernel.org/admin-guide/iostats.html), [PSI](https://docs.kernel.org/accounting/psi.html), [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html).
+
+## Visualizing recordings
+
+Headless mode writes the same standard JSONL/gzip recordings:
+
+```bash
+./xmon replay host.jsonl.gz --panels cpu,memory,disk,network
+./xmon export host.jsonl.gz -o host-report.html
+```
+
+Replay uses existing terminal panels. Open the exported HTML in a browser to select metrics, entities and time ranges, including recorded IOPS, PSI and cgroup fields without dedicated terminal panels. The HTML size limits above still apply; NMON JSON supports external analysis.

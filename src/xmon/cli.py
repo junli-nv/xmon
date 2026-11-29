@@ -8,6 +8,7 @@ import signal
 import threading
 import time
 from . import __version__
+from .help_examples import EXAMPLES
 from .selection import BASE, COLLECTIONS, collection_list
 from .recording import private_output, samples, write_sample
 from .ui import Display, HeadlessDisplay
@@ -47,7 +48,7 @@ def debug_flag(parser):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Examples\n  xmon\n  xmon --window 5m\n  xmon --save run.jsonl.gz\n  xmon --gpu-advanced --panels gpu,vram,rdma,power,temperature,tensor,nvlink\n  xmon --panels gpu,vram,rdma,top\n  xmon --panels gpu,clock\n  xmon -x --interval 2 --count 300 --save run.jsonl\n  xmon --list-collectors\n  xmon --headless --collect all,-gpu,-rdma --interval 2 --count 300 --save host.jsonl.gz\n  xmon replay run.jsonl\n  xmon export run.jsonl -o report.html")
+        epilog=EXAMPLES['live'])
     debug_flag(p)
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--interval", type=positive, default=1, help="seconds between samples (default 1)")
@@ -71,7 +72,7 @@ def parser():
     sub = p.add_subparsers(dest="action")
     replay = sub.add_parser("replay", description="Replay a recording without accessing hardware.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Examples\n  xmon replay run.jsonl\n  xmon replay run.jsonl.gz --speed 10 -x\n  xmon replay run.jsonl --window 5m --plain")
+        epilog=EXAMPLES['replay'])
     debug_flag(replay)
     replay.add_argument("file")
     replay.add_argument("--panels", type=panel_list, default=argparse.SUPPRESS,
@@ -82,14 +83,14 @@ def parser():
     replay.add_argument("--plain", action="store_true", default=argparse.SUPPRESS)
     export = sub.add_parser("export", description="Create a self-contained HTML report or NMON Visualizer JSON.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Examples\n  xmon export run.jsonl -o report.html\n  xmon export run.jsonl.gz --format nmon -o report.json -x")
+        epilog=EXAMPLES['export'])
     debug_flag(export)
     export.add_argument("file")
     export.add_argument("-o", "--output", required=True)
     export.add_argument("--format", choices=("html", "nmon"), default="html")
     topology = sub.add_parser("topology", description="Inspect observed PCI/PF/VF/GID associations.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="Examples\n  xmon topology\n  xmon topology --probe -x")
+        epilog=EXAMPLES['topology'])
     debug_flag(topology)
     topology.add_argument("--probe", action="store_true", help="also read current firmware configuration with mlxconfig")
     return p

@@ -24,8 +24,15 @@ class CLITests(unittest.TestCase):
             text = parser.format_help()
             self.assertEqual(text.count("\nExamples\n"), 1)
             self.assertGreater(text.index("\nExamples\n"), text.index("options:"))
+            commands = 0
             for line in parser.epilog.splitlines()[1:]:
-                root.parse_args(shlex.split(line)[1:])
+                words = shlex.split(line, comments=True)
+                if not words:
+                    continue
+                self.assertEqual(words[0], "xmon")
+                root.parse_args(words[1:])
+                commands += 1
+            self.assertGreater(commands, 0)
         for argv in (["-x", "replay", "f"], ["replay", "f", "-x"]):
             self.assertTrue(root.parse_args(argv).debug)
 

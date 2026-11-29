@@ -51,3 +51,14 @@ JSONL 保存 collection_profile、collection_metadata、累计整数和状态。
 - 尚无单字段选择表达式、文件轮转/索引，以及长时资源上限验收。
 
 依据： [disk counters](https://docs.kernel.org/admin-guide/iostats.html), [PSI](https://docs.kernel.org/accounting/psi.html), [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html).
+
+## 录制数据可视化
+
+headless 保存的仍是标准 JSONL/gzip 录制：
+
+```bash
+./xmon replay host.jsonl.gz --panels cpu,memory,disk,network
+./xmon export host.jsonl.gz -o host-report.html
+```
+
+回放使用已有终端面板。HTML 可按指标、设备和时间范围查看全部已录制字段，包括 IOPS、PSI、cgroup 等尚无专用终端面板的指标。用浏览器打开导出的 HTML 即可。大文件限制见上文；外部分析可用 NMON JSON。
