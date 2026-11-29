@@ -174,3 +174,7 @@ On wide terminals the three GPU charts sit above IB/RoCE, OS network, and NVLink
 IB/RoCE curves show separate five-second rolling averages for RX and TX in Gb/s. Legends and plain summaries show the final point of each curve to one decimal place. Zoom changes the visible time span. Missing samples leave a gap and show `-` in the legend. Averaging starts fresh after a gap. Recordings and exports use the original samples.
 
 [低流量预览 / Low-traffic preview](docs/previews/low-bandwidth.svg)
+
+## License
+
+This project is licensed under the [Apache License 2.0](LICENSE).

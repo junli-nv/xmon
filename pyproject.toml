@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Terminal monitoring and offline analysis for GPU and RDMA hosts"
 requires-python = ">=3.10"
 authors = [{name = "junli-nv", email = "junliz@nvidia.com"}]
-license = {text = "MIT"}
+license = {text = "Apache-2.0"}
 readme = "README.md"
 dependencies = []
 

@@ -124,3 +124,7 @@ NVLink 默认节点汇总，`b` 切换逐 GPU；RX 实线、TX 虚线，吞吐�
 IB/RoCE 曲线对 RX 和 TX 分别取 5 秒滚动平均，以 Gb/s 显示一位小数。图例和纯文本摘要显示对应曲线最后一个点。缩放只改变可见时间范围。缺测处保留断点，图例显示 `-`，恢复后重新计算平均。录制与导出使用原始采样。
 
 [低流量预览 / Low-traffic preview](docs/previews/low-bandwidth.svg)
+
+## 许可证
+
+项目采用 [Apache-2.0](LICENSE)。
