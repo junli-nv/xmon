@@ -106,10 +106,9 @@ class DashboardTests(unittest.TestCase):
             extra = set(DEFAULT)|{"temperature", "tensor"}
             first, total, _ = layout(extra, width, height)
             self.assertEqual({p for p, _ in first}, set(DEFAULT))
-            for page, panel in enumerate(("temperature", "tensor"), 1):
-                visible, _, _ = layout(extra, width, height, page=page)
-                self.assertEqual({p for p, _ in visible}, (set(DEFAULT)-{"nvlink"})|{panel})
-            self.assertEqual(total, 3)
+            second, _, _ = layout(extra, width, height, page=1)
+            self.assertEqual({p for p, _ in second}, {"temperature", "tensor"})
+            self.assertEqual(total, 2)
 
     def test_nvlink_toggle_splits_ib_without_replacing_gpu_panels(self):
         d = self.dashboard
@@ -128,21 +127,37 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(d.panels()[1], 1)
         self.assertEqual(dict(d.panels()[0]), before)
 
-    def test_six_tile_limit_keeps_gpu_row_and_ib_when_paging(self):
-        panels, pages, _ = layout(PANELS, 160, 48)
-        self.assertEqual(len(panels), 6)
-        self.assertGreater(pages, 1)
-        seen = set()
-        anchor = dict(layout(DEFAULT, 160, 48)[0])
-        for page in range(pages):
-            visible = dict(layout(PANELS, 160, 48, page)[0])
-            self.assertLessEqual(len(visible), 6)
-            self.assertTrue((set(DEFAULT)-{"nvlink"}).issubset(visible))
-            self.assertEqual("nvlink" in visible, page == 0)
-            for panel in ("gpu", "vram", "power"):
-                self.assertEqual(visible[panel], anchor[panel])
-            seen.update(visible)
-        self.assertEqual(seen, set(PANELS))
+    def test_pages_cover_each_enabled_panel_once(self):
+        for width, height in ((72, 24), (80, 24), (120, 30), (160, 48)):
+            with self.subTest(size=(width, height)):
+                first, pages, _ = layout(PANELS, width, height)
+                if width >= 110:
+                    self.assertEqual({p for p, _ in first}, set(DEFAULT))
+                    self.assertEqual(pages, 3)
+                seen = []
+                for page in range(pages):
+                    visible = layout(PANELS, width, height, page)[0]
+                    self.assertLessEqual(len(visible), 6)
+                    seen.extend(panel for panel, _ in visible)
+                self.assertCountEqual(seen, PANELS.keys())
+
+    def test_page_down_and_up_show_distinct_charts(self):
+        d = self.dashboard
+        d.frame(160, 48)
+        d.enabled.update({"clock", "temperature"})
+        d.key("PGDN")
+        self.assertEqual({panel for panel, _ in d.panels()[0]}, {"clock", "temperature"})
+        self.assertIn("page 2/2", d.frame(160, 48).text())
+        d.key("PGUP")
+        self.assertEqual({panel for panel, _ in d.panels()[0]}, set(DEFAULT))
+        self.assertIn("page 1/2", d.frame(160, 48).text())
+        d.focus = "power"
+        d.key("ENTER")
+        d.key("TAB")
+        self.assertEqual(d.expanded, "temperature")
+        d.key("ENTER")
+        self.assertEqual(d.page, 1)
+        self.assertEqual(d.focus, "temperature")
 
     def test_ethernet_footer_and_chart_share_rolling_average(self):
         from xmon.core import metric

@@ -89,8 +89,10 @@ class Dashboard:
                 if self.expanded:
                     self.expanded = self.focus
         elif key == "ENTER":
-            if self.focus in self.enabled:
-                self.expanded = None if self.expanded else self.focus
+            if self.expanded:
+                self.reveal()
+            elif self.focus in self.enabled:
+                self.expanded = self.focus
         elif key in ("PGDN", "PGUP"):
             self.expanded = None
             self.page += 1 if key == "PGDN" else -1

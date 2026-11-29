@@ -220,26 +220,7 @@ def layout(enabled, width, height, page=0, expanded=None):
         return [(expanded, (0, 2, width, max(1, height-5)))], 1, 0
     wide = width >= 110
     area = max(1, height-5)
-    if wide and set(PRIMARY).issubset(enabled):
-        base = ["rdma"] + (["network"] if "network" in enabled else [])
-        extra = [panel for panel in active if panel not in PRIMARY and panel not in base]
-        if "nvlink" in extra:
-            extra.remove("nvlink")
-            extra.insert(0, "nvlink")
-        slots = 3 - len(base)
-        pages = max(1, (len(extra)+slots-1)//slots)
-        page %= pages
-        top = area//2
-        result = []
-        for column, panel in enumerate(("gpu", "vram", "power")):
-            left, right = width*column//3, width*(column+1)//3
-            result.append((panel, (left, 2, right-left, top)))
-        lower = base + extra[page*slots:(page+1)*slots]
-        for column, panel in enumerate(lower):
-            left, right = width*column//len(lower), width*(column+1)//len(lower)
-            result.append((panel, (left, 2+top, right-left, area-top)))
-        return result, pages, page
-    if width >= 80 and height >= 23 and set(PRIMARY).issubset(enabled) and "network" in enabled:
+    if not wide and width >= 80 and height >= 23 and set(PRIMARY).issubset(enabled) and "network" in enabled:
         remaining = set(enabled) - {"gpu", "rdma", "network"}
         _, extra_pages, _ = layout(remaining, width, height)
         pages = 1 + extra_pages
@@ -251,10 +232,14 @@ def layout(enabled, width, height, page=0, expanded=None):
         return [("gpu", (0, 2, width, top)),
                 ("rdma", (0, 2+top, left, area-top)),
                 ("network", (left, 2+top, width-left, area-top))], pages, page
-    if not wide:
+    if wide:
+        priority = ("gpu", "vram", "power", "rdma", "network", "nvlink")
+    else:
         priority = ("gpu", "rdma", "vram", "cpu", "memory", "network", "disk", "top")
-        active.sort(key=lambda p: priority.index(p) if p in priority else len(priority)+list(PANELS).index(p))
-    columns = 2 if wide else 1
+    active = [panel for panel in priority if panel in enabled] + [
+        panel for panel in active if panel not in priority
+    ]
+    columns = 3 if wide else 1
     rows = min(2 if wide else 3, max(1, area // 9))
     capacity = rows * columns
     pages = (len(active)+capacity-1)//capacity
@@ -265,8 +250,8 @@ def layout(enabled, width, height, page=0, expanded=None):
     for i, panel in enumerate(chosen):
         row, column = divmod(i, columns)
         y0, y1 = 2 + area*row//row_count, 2 + area*(row+1)//row_count
-        span = columns == 1 or (i == len(chosen)-1 and len(chosen) % columns)
-        x0 = 0 if span else width*column//columns
-        x1 = width if span else width*(column+1)//columns
+        row_columns = min(columns, len(chosen) - row * columns)
+        x0 = width * column // row_columns
+        x1 = width * (column + 1) // row_columns
         result.append((panel, (x0, y0, x1-x0, y1-y0)))
     return result, pages, page

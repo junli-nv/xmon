@@ -169,7 +169,7 @@ is fabricated.
 [Node preview](docs/previews/nvlink.svg) ·
 [Per-GPU preview](docs/previews/nvlink-gpu.svg)
 
-On wide terminals the three GPU charts sit above IB/RoCE, OS network, and NVLink. Additional panels share the third lower-row position through pagination. At 80×24, the first page shows GPU utilization and both network charts. Tab/Enter expands a panel. Compact VRAM legends use whole GiB and expanded legends use one decimal.
+On wide terminals the three GPU charts sit above IB/RoCE, OS network, and NVLink. Use `PgDn` and `PgUp` to view additional panels. Each page holds up to six charts, and each chart appears on only one page. At 80×24, the first page shows GPU utilization and both network charts. Tab/Enter expands a panel. Compact VRAM legends use whole GiB and expanded legends use one decimal.
 
 IB/RoCE curves show separate five-second rolling averages for RX and TX in Gb/s. Legends and plain summaries show the final point of each curve to one decimal place. Zoom changes the visible time span. Missing samples leave a gap and show `-` in the legend. Averaging starts fresh after a gap. Recordings and exports use the original samples.
 
