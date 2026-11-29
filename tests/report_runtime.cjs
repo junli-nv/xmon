@@ -1,5 +1,10 @@
 const fs=require("fs"),vm=require("vm"),assert=require("assert");
-const html=fs.readFileSync(process.argv[2],"utf8");
+const supplied=fs.readFileSync(process.argv[2],"utf8");
+const payload=supplied.match(/const recording=(.+);\r?\n/);
+assert(payload,"recording payload missing");
+JSON.parse(payload[1]);
+const template=fs.readFileSync(require("path").join(__dirname,"../src/xmon/report.html"),"utf8");
+const html=template.replace("/*XMON_DATA*/null",payload[1]);
 const match=html.match(/<script>([\s\S]*)<\/script>/);
 assert(match,"embedded script missing");
 let draws=0;
@@ -36,3 +41,12 @@ for(const option of doc.getElementById("metric").children){
 assert(draws>0);
 assert(!/<script[^>]+src=/.test(html),"external JavaScript dependency");
 console.log("HTML runtime: initialized, metrics, ranges, hover, reset and line drawing passed");
+
+for(const value of [1e21, 1e-9, 1024, 0, -1e-12]){
+ const text=vm.runInContext(`formatNumber(${value})`,context);
+ assert(!/[eE][+-]?\d/.test(text),`scientific notation: ${text}`);
+}
+assert.strictEqual(vm.runInContext("formatNumber(1e-9)",context),"0.000000001");
+assert.strictEqual(vm.runInContext("formatNumber(1024)",context),"1,024");
+assert.strictEqual(vm.runInContext("formatNumber(null)",context),"N/A");
+console.log("Decimal formatting: large, small, negative, zero, and missing values passed");

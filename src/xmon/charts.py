@@ -1,6 +1,6 @@
 """Readable chart panels with a shared scale for comparable devices."""
 import math
-from .history import DEFAULT_WINDOW, GPU_VIEWS, PANELS, TREND_AVERAGE_SECONDS, is_count_view
+from .history import DEFAULT_WINDOW, DETAIL_SPECS, GPU_VIEWS, PANELS, TREND_AVERAGE_SECONDS, is_count_view
 
 
 def nice(value):
@@ -23,7 +23,7 @@ def legend(group, unit, compact=False, *, count=False):
     name = short(first["label"])
     if first["direction"]:
         values = []
-        number_format = ",.1f" if unit == "Gb/s" else ".1f"
+        number_format = ",.3f" if unit == "MiB/s" else ",.1f" if unit == "Gb/s" else ".1f"
         for series in group:
             value = latest(series)
             text = "-" if value is None else format(value, number_format)
@@ -45,7 +45,9 @@ def chart(canvas, panel, rect, history, window=DEFAULT_WINDOW, end=None, device_
           focus=False, scope="logical", nvlink_mode="node", metric_view=None):
     x, y, width, height = rect
     title, unit, fixed = PANELS[panel]
-    if metric_view is not None:
+    if metric_view in DETAIL_SPECS:
+        title, unit, fixed = DETAIL_SPECS[metric_view]
+    elif metric_view is not None:
         title = dict(GPU_VIEWS[panel])[metric_view]
     if panel == "rdma":
         title += " [" + scope + "]"
@@ -64,13 +66,9 @@ def chart(canvas, panel, rect, history, window=DEFAULT_WINDOW, end=None, device_
     labels = [legend(group, unit, compact=width < 60, count=count) for group in groups]
     column_width = min(max((len(t)+2 for t in labels), default=18), max(18, width-4))
     columns = max(1, (width-4)//column_width)
-    # Leave room for the plot and derive RDMA page capacity from the legend.
+    # Derive device capacity from panel space while reserving plot room.
     available_rows = max(1, (height - 5) // (2 if panel == "network" else 3))
-    if panel != "rdma":
-        available_rows = min(4, available_rows)
     per_page = columns * available_rows
-    if panel in ("network", "disk", "nvlink"):
-        per_page = min(4, per_page)
     pages = max(1, (len(groups)+per_page-1)//per_page)
     device_page %= pages
     start = device_page * per_page
@@ -91,7 +89,8 @@ def chart(canvas, panel, rect, history, window=DEFAULT_WINDOW, end=None, device_
     if panel in ("rdma", "network", "nvlink") and not count:
         maximum = max(0.2, maximum)  # Keep all three one-decimal tick labels distinct.
     ticks = [maximum, maximum/2, 0]
-    tick_format = {"nvlink": ",.1f", "rdma": ".1f", "network": ".1f"}.get(panel, ".3g")
+    tick_places = max(1, 1-math.floor(math.log10(maximum/2))) if 0 < maximum < 1 else 1
+    tick_format = f",.{tick_places}f"
     tick_labels = [format(value, tick_format) for value in ticks]
     axis_width = max(6, max(map(len, tick_labels)))
     px, py, pw, ph = x+axis_width+2, y+2, width-axis_width-4, height-legend_rows-5
@@ -128,5 +127,6 @@ def chart(canvas, panel, rect, history, window=DEFAULT_WINDOW, end=None, device_
                 message = "NVML unavailable; try --gpu-advanced"
         canvas.put(px+1, py+max(0, ph//2), message, 0, pw-2)
     if any(s["direction"] for s in plotted) and len(unit_label) + 26 <= width:
-        canvas.put(x+width-24, y+1, "RX solid / TX dashed", 8, 22)
+        style = "R solid / W dashed" if panel == "disk" else "RX solid / TX dashed"
+        canvas.put(x+width-24, y+1, style, 8, 22)
     return pages

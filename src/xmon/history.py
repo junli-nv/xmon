@@ -42,6 +42,34 @@ GPU_VIEWS = {
 _GPU_VIEW_FIELDS = {field for views in GPU_VIEWS.values() for field, _ in views}
 
 
+DETAIL_SPECS = {
+    "memory_activity": ("Memory activity", "MiB", None),
+    "memory_swap": ("Swap capacity", "GiB", None),
+    "memory_paging": ("Paging and swap I/O", "MiB/s", None),
+    "memory_faults": ("Page faults", "events/s", None),
+}
+METRIC_VIEWS = {**GPU_VIEWS, "memory": tuple((key, value[0]) for key, value in DETAIL_SPECS.items())}
+MEMORY_SERIES = {
+    **{name: ("memory", label, 1024**3) for name, label in (
+        ("total", "Total"), ("used", "Used"), ("available", "Available"),
+        ("free", "Free"), ("cached", "Cache"), ("buffers", "Buffers"))},
+    **{name: ("memory_activity", label, 1024**2) for name, label in (
+        ("active", "Active"), ("inactive", "Inactive"), ("dirty", "Dirty"),
+        ("writeback", "Writeback"), ("anon", "Anon"), ("mapped", "Mapped"),
+        ("shared", "Shared"), ("slab", "Slab"), ("reclaimable", "Reclaimable"),
+        ("swap_cached", "SwapCached"), ("committed", "Committed"),
+        ("commit_limit", "CommitLimit"))},
+    **{name: ("memory_swap", label, 1024**3) for name, label in (
+        ("swap_total", "Swap total"), ("swap_used", "Swap used"), ("swap_free", "Swap free"))},
+}
+VM_SERIES = {
+    **{name + "_per_s": ("memory_paging", label, 1024**2) for name, label in (
+        ("swap_in_bytes", "Swap in"), ("swap_out_bytes", "Swap out"),
+        ("page_in_bytes", "Page in"), ("page_out_bytes", "Page out"))},
+    "faults_per_s": ("memory_faults", "Faults", 1),
+    "major_faults_per_s": ("memory_faults", "Major faults", 1),
+}
+
 _COUNT_VIEWS = {"errors", "nvlink-errors", *(field for field, _ in GPU_VIEWS["errors"])}
 
 
@@ -136,11 +164,14 @@ class History:
                     panel, divisor, direction = "nvlink-link", 1e9/8, name[-2:].upper()
                 elif name == "rx_errors":
                     panel = "nvlink-errors"
-            elif group == "cpu" and entity == "total" and name == "busy_pct":
-                panel, label = "cpu", "CPU total"
-            elif group == "memory" and name == "used":
-                panel, divisor = "memory", 1024**3
-                capacity = lookup.get((group, entity, "total"))
+            elif group == "cpu" and name == "busy_pct":
+                if entity == "total" or re.fullmatch(r"cpu\d+", entity):
+                    panel, label = "cpu", "CPU total" if entity == "total" else entity.upper()
+            elif group in ("memory", "vm"):
+                spec = (MEMORY_SERIES if group == "memory" else VM_SERIES).get(name)
+                if spec:
+                    panel, label, divisor = spec
+                    entity = label
             elif group in ("rdma-port", "roce-physical", "netdev", "disk"):
                 spec = {
                     ("rdma-port", "port_rcv_data_per_s"): ("rdma-logical", 1e9/8, "RX"),
@@ -207,6 +238,9 @@ class History:
             # Defer slower and inactive ports without discarding their history.
             return sorted(result, key=lambda s: (not s["active"], -s["link_speed"],
                                                   s["label"], s["direction"]))
+        if panel == "cpu":
+            cores = [s for s in result if re.fullmatch(r"cpu\d+", s["entity"])]
+            return sorted(cores, key=lambda s: int(s["entity"][3:])) if cores else result
         if panel == "network":
             return sorted(result, key=lambda s: (not s["active"], s["label"], s["direction"]))
         return sorted(result, key=lambda s: (s["label"], s["direction"]))

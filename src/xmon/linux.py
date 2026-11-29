@@ -1,5 +1,6 @@
 """Local Linux procfs collectors. No subprocesses or system changes."""
 from pathlib import Path
+import os
 import re
 from .core import counter, metric, read
 
@@ -39,6 +40,37 @@ class Linux:
         for name, value in (("total", total), ("available", avail),
                             ("used", total - avail if total is not None and avail is not None else None)):
             rows.append(metric("memory", "RAM", name, value, "B", source="procfs"))
+        fields = {
+            "free": "MemFree", "cached": "Cached", "buffers": "Buffers",
+            "active": "Active", "inactive": "Inactive", "dirty": "Dirty",
+            "writeback": "Writeback", "anon": "AnonPages", "mapped": "Mapped",
+            "shared": "Shmem", "slab": "Slab", "reclaimable": "SReclaimable",
+            "swap_cached": "SwapCached", "committed": "Committed_AS",
+            "commit_limit": "CommitLimit", "swap_total": "SwapTotal", "swap_free": "SwapFree",
+        }
+        for name, field in fields.items():
+            rows.append(metric("memory", "RAM", name, memory.get(field), "B", source="procfs meminfo " + field))
+        swap_total, swap_free = memory.get("SwapTotal"), memory.get("SwapFree")
+        rows.append(metric("memory", "RAM", "swap_used",
+                           swap_total-swap_free if swap_total is not None and swap_free is not None else None,
+                           "B", source="procfs meminfo SwapTotal - SwapFree"))
+        vm = {}
+        for line in (read(self.proc / "vmstat") or "").splitlines():
+            parts = line.split()
+            if len(parts) == 2:
+                vm[parts[0]] = int(parts[1])
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        for field, name, factor, unit in (
+            ("pswpin", "swap_in_bytes", page_size, "B"),
+            ("pswpout", "swap_out_bytes", page_size, "B"),
+            ("pgpgin", "page_in_bytes", 1024, "B"),
+            ("pgpgout", "page_out_bytes", 1024, "B"),
+            ("pgfault", "faults", 1, "events"),
+            ("pgmajfault", "major_faults", 1, "events"),
+        ):
+            value = vm.get(field)
+            counter(rows, self.rates, "vm", "RAM", name, None if value is None else value*factor,
+                    at, boot, unit=unit, source=f"procfs vmstat {field} x {factor}")
         for line in (read(self.proc / "net/dev") or "").splitlines()[2:]:
             if ":" not in line:
                 continue

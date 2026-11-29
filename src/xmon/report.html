@@ -23,6 +23,10 @@ Port traffic is not necessarily RDMA-only. PF/VF/physical counters are not summe
 "use strict";
 const recording=/*XMON_DATA*/null;
 const $=id=>document.getElementById(id), palette=["#69d8b3","#71b9ff","#f3c56a","#ed8cbb","#bba1ff","#f18d72"];
+function formatNumber(value, digits=21){
+ return value===null||value===undefined?"N/A":new Intl.NumberFormat("en-US",
+  {notation:"standard",maximumSignificantDigits:digits,useGrouping:true}).format(value);
+}
 const key=r=>JSON.stringify([r.group,r.name,r.unit]), choices=new Map();
 for(const s of recording.samples) for(const r of s.metrics) choices.set(key(r),`${r.group} / ${r.name} [${r.unit}]`);
 for(const [value,label] of [...choices].sort((a,b)=>a[1].localeCompare(b[1]))) {
@@ -54,9 +58,11 @@ function draw(){
  canvas.width=w*dpr;canvas.height=h*dpr;
  const c=canvas.getContext("2d");c.scale(dpr,dpr);c.clearRect(0,0,w,h);
  right=w-20;c.font="12px monospace";
+ const ticks=Array.from({length:5},(_,n)=>formatNumber(high-(high-low)*n/4,6));
+ left=Math.min(w-90,Math.max(70,...ticks.map(t=>(c.measureText(t)?.width??t.length*7.2)+12)));
  for(let n=0;n<=4;n++){
   const y=25+n*80;c.strokeStyle="#2c3d50";c.beginPath();c.moveTo(left,y);c.lineTo(right,y);c.stroke();
-  c.fillStyle="#a9bbcf";c.fillText((high-(high-low)*n/4).toPrecision(4),3,y+4);
+  c.fillStyle="#a9bbcf";c.fillText(ticks[n],3,y+4);
  }
  const begin=points.length?Date.parse(points[0].timestamp):0,finish=points.length?Date.parse(points.at(-1).timestamp):1;
  const x=i=>left+(Date.parse(points[i].timestamp)-begin)/(finish-begin||1)*(right-left);
@@ -76,7 +82,7 @@ $("plot").onmousemove=e=>{
  const ratio=Math.max(0,Math.min(1,(e.offsetX-left)/(right-left)));
  const target=Date.parse(points[0].timestamp)+ratio*(Date.parse(points.at(-1).timestamp)-Date.parse(points[0].timestamp));
  let i=0;for(let j=1;j<points.length;j++)if(Math.abs(Date.parse(points[j].timestamp)-target)<Math.abs(Date.parse(points[i].timestamp)-target))i=j;
- $("tip").textContent=points[i].timestamp+"\n"+[...series].map(([name,ys])=>`${name}: ${ys[i]??"N/A"}`).join(" · ");
+ $("tip").textContent=points[i].timestamp+"\n"+[...series].map(([name,ys])=>`${name}: ${formatNumber(ys[i])}`).join(" · ");
 };
 $("metric").onchange=entities;
 for(const id of ["entity","start","end"])$(id).onchange=draw;

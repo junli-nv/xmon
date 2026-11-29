@@ -53,6 +53,8 @@ Every panel can be independently shown or hidden by pressing its key again:
 
 The default OS network chart prioritizes active physical ports and shows RX/TX in GB/s. Smaller terminals also offer an Ethernet/OS summary. The chart and summary use the same five-second rolling average. The `Ethernet/OS` footer uses Linux netdev counters for all active physical Ethernet ports, including RoCE-capable ports. IB/RoCE shows the RDMA or physical port counters separately. Press `n` to toggle the per-interface network chart.
 
+All charts derive device capacity from panel space and legend length, without fixed device-count or four-row legend caps. Devices paginate only when they do not fit. Focus a panel with Tab, use `[` / `]` for device pages, or Enter to expand. The dashboard retains at most six chart panels per page.
+
 | Key | Panel | Default |
 | --- | --- | --- |
 | g | GPU utilization | On |
@@ -178,3 +180,9 @@ IB/RoCE curves show separate five-second rolling averages for RX and TX in Gb/s.
 ## License
 
 This project is licensed under the [Apache License 2.0](LICENSE).
+
+The CPU panel shows each logical CPU from `/proc/stat` (CPU0, CPU1, ...) in numeric order, each on a 0–100% scale. There is no fixed core-count cap; page devices or expand when space runs out. Older recordings containing only the aggregate fall back to CPU total.
+
+Numeric displays use ordinary decimal notation, never scientific notation. Terminal and HTML axes group large numbers and adapt their width to the labels. Raw recorded values are unchanged.
+
+Tab / Shift+Tab cycles forward/backward through panels, including expanded views. Memory defaults to Total, Used, Available, Free, Cache, and Buffers. Focus memory and press s to cycle activity, swap capacity, paging/swap I/O (MiB/s), and page faults (events/s). Missing data stays N/A. Disk reads are solid and writes are dashed along the curve path, with three decimal places in MiB/s.

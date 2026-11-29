@@ -86,7 +86,8 @@ class Display:
         deadline = time.monotonic() + max(0, seconds)
         special = {self.curses.KEY_DOWN: "DOWN", self.curses.KEY_UP: "UP",
                    self.curses.KEY_NPAGE: "PGDN", self.curses.KEY_PPAGE: "PGUP",
-                   9: "TAB", 10: "ENTER", 13: "ENTER"}
+                   9: "TAB", getattr(self.curses, "KEY_BTAB", 353): "SHIFT_TAB",
+                   10: "ENTER", 13: "ENTER"}
         while True:
             key = self.screen.getch()
             if key == 27:

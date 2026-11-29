@@ -2,7 +2,7 @@
 from collections import defaultdict
 from .canvas import Canvas
 from .charts import chart, legend
-from .history import (DEFAULT, DEFAULT_WINDOW, GPU_VIEWS, HISTORY_SECONDS, KEYS,
+from .history import (DETAIL_SPECS, DEFAULT, DEFAULT_WINDOW, METRIC_VIEWS, HISTORY_SECONDS, KEYS,
                       MIN_WINDOW, PANELS, TREND_AVERAGE_SECONDS, History, is_count_view, layout)
 from .processes import process_panel
 
@@ -82,10 +82,11 @@ class Dashboard:
             self.metric_views.clear()
             self.device_page.clear()
             self.nvlink_mode = "node"
-        elif key == "TAB":
+        elif key in ("TAB", "SHIFT_TAB"):
             visible = [p for p in PANELS if p in self.enabled] if self.expanded else [p for p, _ in self.panels()[0]]
             if visible:
-                self.focus = visible[(visible.index(self.focus)+1) % len(visible)] if self.focus in visible else visible[0]
+                step = 1 if key == "TAB" else -1
+                self.focus = visible[(visible.index(self.focus)+step) % len(visible)] if self.focus in visible else visible[0 if step == 1 else -1]
                 if self.expanded:
                     self.expanded = self.focus
         elif key == "ENTER":
@@ -104,8 +105,8 @@ class Dashboard:
             self.window = max(MIN_WINDOW, self.window//2)
         elif key == "-":
             self.window = min(HISTORY_SECONDS, self.window*2)
-        elif key == "s" and self.focus in GPU_VIEWS:
-            choices = [None, *(view for view, _ in GPU_VIEWS[self.focus])]
+        elif key == "s" and self.focus in METRIC_VIEWS:
+            choices = [None, *(view for view, _ in METRIC_VIEWS[self.focus])]
             current = self.metric_views.get(self.focus)
             self.metric_views[self.focus] = choices[(choices.index(current)+1) % len(choices)]
             self.device_page[self.focus] = 0
@@ -155,11 +156,11 @@ class Dashboard:
             canvas.put(3, 5, "All panels hidden. Press g v i w h f e l c m n d t j to enable.", limit=width-6)
         if self._show_network_summary():
             canvas.put(0, height-4, self._network_overview(width-1), 8, width-1)
-        canvas.put(0, height-3, " Tab focus  Enter expand  PgUp/Dn pages  [] devices  +/- zoom  p RDMA  b NVLink", 8, width-1)
+        canvas.put(0, height-3, " Tab/S-Tab focus  Enter expand  PgUp/Dn pages  [] devices  +/- zoom  p RDMA  b NVLink", 8, width-1)
         canvas.put(0, height-2, f" space freeze  a defaults  ? help  q quit  |  page {self.page+1}/{pages}  window {self.window}s", 8, width-1)
         issues = sample.get("issues", [])
         canvas.put(0, height-1, " ! " + "; ".join(issues) if issues else
-                   " Gaps = missing data | RX solid / TX dashed | logical and physical traffic are never summed", 8, width-1)
+                   " Gaps = missing data | RX/R solid; TX/W dashed | logical and physical traffic are never summed", 8, width-1)
         if self.help:
             rect = 2, 3, width-4, max(3, height-7)
             canvas.box(rect, "Keys (press ? to close)", 1)
@@ -168,7 +169,8 @@ class Dashboard:
                 "w power   h temperature   f GPU SM clock   e Tensor",
                 "c CPU   m system memory   n OS network   l NVLink",
                 "d disk I/O  t process table  j GPU errors  s next metric (focused)",
-                "Tab selects a panel; Enter expands/restores only that panel.",
+                "Tab / Shift+Tab selects next / previous; Enter expands/restores.",
+                "Memory: s cycles capacity/activity/swap/paging/fault views.",
                 "PgUp/PgDn changes dashboard page; [ ] changes device page.",
                 f"+ / - zooms the shared time window, from {MIN_WINDOW} to {HISTORY_SECONDS}s."
                 " Set the initial window with --window 5m.",
@@ -195,11 +197,11 @@ class Dashboard:
             view = self.metric_views.get(panel)
             series = self.history.series(view or panel, self.window, self.frozen_end, self.scope, self.nvlink_mode)
             count = is_count_view(view or panel, self.nvlink_mode)
-            unit = "events" if count else PANELS[panel][1]
+            unit = "events" if count else DETAIL_SPECS.get(view, PANELS[panel])[1]
             grouped = {}
             for item in series:
                 grouped.setdefault(item["entity"], []).append(item)
-            title = dict(GPU_VIEWS.get(panel, ())).get(view, PANELS[panel][0])
+            title = dict(METRIC_VIEWS.get(panel, ())).get(view, PANELS[panel][0])
             if panel == "nvlink":
                 title += f" [{self.nvlink_mode}]"
             if panel == "rdma":

@@ -292,11 +292,11 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("(Gb/s, 5s avg)", d.summary())
 
         d.nvlink_mode = "link"
-        for page, label in enumerate(("GPU0 L0 RX 1,600.0", "GPU0 L4 RX 14,400.0")):
+        for label in ("GPU0 L0 RX 1,600.0", "GPU0 L4 RX 14,400.0"):
             canvas = Canvas(120, 40)
             pages = chart(canvas, "nvlink", (0, 0, 120, 40), d.history,
-                          nvlink_mode="link", device_page=page)
-            self.assertEqual(pages, 2)
+                          nvlink_mode="link", device_page=0)
+            self.assertEqual(pages, 1)
             self.assertIn("Gb/s auto", canvas.text())
             self.assertIn("15,000.0", canvas.text())
             self.assertNotRegex(canvas.text(), r"\de[+-]\d")

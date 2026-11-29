@@ -68,3 +68,7 @@ IB/RoCE 曲线对 RX 和 TX 分别取 5 秒滚动平均，以 Gb/s 显示一位�
 普通以太网概况只选 sysfs 确认链路活跃的硬件以太网接口，`Ethernet/OS` 使用 Linux 网口计数，包含支持 RoCE 的活跃物理口。逻辑 RDMA 速率由 RDMA 计数器计算，物理视图则是整口计数。统计范围可能重叠，xmon 不合计这些视图。曲线、图例和摘要分别用 RX/TX 的 5 秒滚动平均，以 GB/s 显示一位小数。缺少端口状态的旧录制仍可回放，摘要显示状态不可用。
 
 IB/RoCE 图和纯文本摘要隐藏已确认的 NVSwitch 管理桥接端口。拓扑读取 PCI VPD 的 `SW_MNG` 标记，也接受已在两款 HGX B300 上核实的 PCI 设备及子系统组合 `15b3:1021/15b3:1113`。接口名、链路速率和单独的 ConnectX 型号都不足以判定。证据不足的接口继续显示；拓扑和原始录制保留管理设备与计数器。
+
+CPU 采集同时保留 total 与各逻辑 CPU 的 busy_pct/wait_pct。CPU 图表优先逐逻辑 CPU 显示 busy_pct；每条曲线各自以 100% 为满载，不跨 core 相加，也不把逻辑 CPU 当作物理核心。只有总值的旧录制显示 CPU total。
+
+内存使用 /proc/meminfo 原字段：Cache 为 Cached，Reclaimable 单列 SReclaimable；Available 不等于 Free，各项有重叠，不能相加。Used 保持 MemTotal - MemAvailable。活动视图包含 Active/Inactive、Dirty/Writeback、Anon、Mapped、Shared、Slab、Reclaimable、SwapCached、Committed/CommitLimit。Swap used 为 SwapTotal - SwapFree。pswpin/pswpout 按实际系统页大小转为 B，pgpgin/pgpgout 按 KiB 转为 B；按单调时间差计算速率。pgfault/pgmajfault 为 events/s。首次、计数下降及缺测不伪造零值。依据：[Linux proc](https://www.kernel.org/doc/html/v6.12/filesystems/proc.html)。

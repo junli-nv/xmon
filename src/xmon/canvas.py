@@ -44,10 +44,10 @@ class Canvas:
 
     def curve(self, rect, points, start, end, maximum, color, dashed=False):
         x, y, width, height = rect
-        previous = None
+        previous, distance = None, 0
         for stamp, value in points:
             if value is None or stamp < start or stamp > end:
-                previous = None
+                previous, distance = None, 0
                 continue
             px = round((stamp-start)/(end-start)*(width*2-1))
             py = round((1-max(0, min(1, value/maximum)))*(height*4-1))
@@ -59,8 +59,9 @@ class Canvas:
                 for i in range(steps+1):
                     xx = round(ax+(px-ax)*i/steps)
                     yy = round(ay+(py-ay)*i/steps)
-                    if not dashed or xx % 6 < 3:
+                    if not dashed or (distance+i) % 8 < 5:
                         self.dot(x, y, xx, yy, color)
+                distance += steps
             previous = px, py
 
     def text(self):
