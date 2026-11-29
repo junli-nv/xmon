@@ -2,7 +2,8 @@
 from collections import defaultdict
 from .canvas import Canvas
 from .charts import chart, legend
-from .history import DEFAULT, DEFAULT_WINDOW, GPU_VIEWS, HISTORY_SECONDS, KEYS, MIN_WINDOW, PANELS, History, layout
+from .history import (DEFAULT, DEFAULT_WINDOW, GPU_VIEWS, HISTORY_SECONDS, KEYS,
+                      MIN_WINDOW, PANELS, TREND_AVERAGE_SECONDS, History, is_count_view, layout)
 from .processes import process_panel
 
 
@@ -39,11 +40,11 @@ class Dashboard:
         for series in self.history.series("network", self.window, self.frozen_end):
             if series["entity"] in groups:
                 groups[series["entity"]].append(series)
-        line = f" Ethernet/OS {self.window}s avg GB/s"
+        line = f" Ethernet/OS {TREND_AVERAGE_SECONDS}s avg GB/s"
         if not groups:
             return line + (" | no active ports" if links else " | port status unavailable")
         for index, (name, group) in enumerate(groups.items()):
-            item = " | " + (legend(group, PANELS["network"][1], average=True) if group else f"{name} RX - TX -")
+            item = " | " + (legend(group, PANELS["network"][1]) if group else f"{name} RX - TX -")
             remaining = len(groups) - index - 1
             more = f" | +{remaining} more" if remaining else ""
             if width is not None and len(line) + len(item) + len(more) > width:
@@ -191,6 +192,8 @@ class Dashboard:
                 continue
             view = self.metric_views.get(panel)
             series = self.history.series(view or panel, self.window, self.frozen_end, self.scope, self.nvlink_mode)
+            count = is_count_view(view or panel, self.nvlink_mode)
+            unit = "events" if count else PANELS[panel][1]
             grouped = {}
             for item in series:
                 grouped.setdefault(item["entity"], []).append(item)
@@ -198,12 +201,11 @@ class Dashboard:
             if panel == "nvlink":
                 title += f" [{self.nvlink_mode}]"
             if panel == "rdma":
-                title += f" [{self.scope}] (Gb/s, {self.window}s avg)"
-            if panel == "network":
-                title += f" (GB/s, {self.window}s avg)"
+                title += f" [{self.scope}]"
+            if not count:
+                title += f" ({unit}, {TREND_AVERAGE_SECONDS}s avg)"
             lines.append(title + ":")
-            unit = " events" if panel == "nvlink" and self.nvlink_mode == "errors" else PANELS[panel][1]
-            lines.extend("  " + legend(group, unit, average=panel in ("rdma", "network"))
+            lines.extend("  " + legend(group, unit, count=count)
                          for group in grouped.values())
             if not grouped:
                 lines.append("  N/A (no telemetry)")

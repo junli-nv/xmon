@@ -7,7 +7,7 @@
 <text x="579" y="44" fill="#45566c">f:CLK e:TEN l:NVL j:ERR </text>
 <text x="12" y="62" fill="#64d8ae">┌─ GPU temperature 60s ────────────────────────────────────────────────────────────────────────────────────────────────┐</text>
 <text x="12" y="80" fill="#64d8ae">│</text>
-<text x="30" y="80" fill="#45566c">C auto</text>
+<text x="30" y="80" fill="#45566c">C auto | 5s avg</text>
 <text x="1083" y="80" fill="#64d8ae">│</text>
 <text x="12" y="98" fill="#64d8ae">│</text>
 <text x="21" y="98" fill="#45566c">    80</text>
@@ -16,55 +16,54 @@
 <text x="12" y="116" fill="#64d8ae">│</text>
 <text x="1083" y="116" fill="#64d8ae">│</text>
 <text x="12" y="134" fill="#64d8ae">│</text>
-<text x="84" y="134" fill="#6dd8e3">⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⢄⣀⣀⣀⣀⡀</text>
+<text x="84" y="134" fill="#6dd8e3">⣶⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣄⣀⣀⣀⣀⣀⣀</text>
 <text x="1083" y="134" fill="#64d8ae">│</text>
 <text x="12" y="152" fill="#64d8ae">│</text>
-<text x="84" y="152" fill="#f18fab">⣿</text>
-<text x="93" y="152" fill="#9ca7ff">⣿⣿⣿⣿⣿⣿⣿⣿⣿</text>
-<text x="174" y="152" fill="#f1ca76">⣽⣿⣿⣿⣿</text>
-<text x="219" y="152" fill="#6dd8e3">⣯⣿⣿⣿⣿⣿⢵⣶⣶⣦⣤⣤⣤⣤⣤⢄⣀⣀⣀</text>
+<text x="84" y="152" fill="#f18fab">⣿⣿⣿⣿</text>
+<text x="120" y="152" fill="#9ca7ff">⣿⣿⡿⣿⣿⣿⣿⣿⣿⣿</text>
+<text x="210" y="152" fill="#f1ca76">⣿⣿⣿⣿⣿</text>
+<text x="255" y="152" fill="#6dd8e3">⣽⣿⣿⣿⣿⡯⣶⣶⣶⣦⣤⣤⣤⣤⣤⣀⣀⣀⡀</text>
 <text x="1083" y="152" fill="#64d8ae">│</text>
 <text x="12" y="170" fill="#64d8ae">│</text>
-<text x="84" y="170" fill="#64d8ae">⠉⠉⠉⠉</text>
-<text x="120" y="170" fill="#ca9af4">⠉⠛⠛⠛⠛⠛⠛⠛</text>
-<text x="192" y="170" fill="#f19a71">⠽⠿⠿⠿⠿</text>
-<text x="237" y="170" fill="#73baff">⢿⣿⣿⣿</text>
-<text x="273" y="170" fill="#f18fab">⣿⣿⣿⣿⣿</text>
-<text x="318" y="170" fill="#9ca7ff">⡯⣿⣿⣿</text>
-<text x="354" y="170" fill="#f1ca76">⢽⣿⣿⣿</text>
-<text x="390" y="170" fill="#6dd8e3">⣿⣿⣿⡯⣶⣶⣶⢤⣤⣤⣤⣀⣀⣀⡀</text>
+<text x="84" y="170" fill="#64d8ae">⠉⠉⠉⠉⠉⠉</text>
+<text x="138" y="170" fill="#ca9af4">⠉⠉⠙⠛⠛⠛⠛⠛⠛</text>
+<text x="219" y="170" fill="#f19a71">⠫⠿⠿⠿⠿⠿</text>
+<text x="273" y="170" fill="#73baff">⢽⣿⣿</text>
+<text x="300" y="170" fill="#f18fab">⣿⣿⡿⣿⣿⣿</text>
+<text x="354" y="170" fill="#9ca7ff">⢽⣿⣿⣿</text>
+<text x="390" y="170" fill="#f1ca76">⣿⣿⣿</text>
+<text x="417" y="170" fill="#6dd8e3">⡯⣿⣿⣿⢵⣶⣶⣶⣤⣤⣤⡤⣀⣀⣀⣀⣀</text>
 <text x="1083" y="170" fill="#64d8ae">│</text>
 <text x="12" y="188" fill="#64d8ae">│</text>
-<text x="291" y="188" fill="#64d8ae">⠉⠉⠉</text>
-<text x="318" y="188" fill="#ca9af4">⠉⠛⠛⠛</text>
-<text x="354" y="188" fill="#f19a71">⠛⠛⠿⠿</text>
-<text x="390" y="188" fill="#73baff">⠿⠿⣿</text>
-<text x="417" y="188" fill="#f18fab">⣿⣿⣿⣿</text>
-<text x="453" y="188" fill="#9ca7ff">⣿⣿⢽⣿</text>
-<text x="489" y="188" fill="#f1ca76">⣿⡯⣿</text>
-<text x="516" y="188" fill="#6dd8e3">⣿⣿⣿⣿⣿⣿⢵⣶⣶⣦⣤⣤⣤⣤⣤⣄⣀⣀⣀⣀⣀⣀⡀</text>
-<text x="984" y="188" fill="#6dd8e3">⣀⣀⣀⣀⣀⢤⣤⣤⣤⣤</text>
+<text x="318" y="188" fill="#64d8ae">⠈⠉⠉⠉</text>
+<text x="354" y="188" fill="#ca9af4">⠙⠛⠛⠛</text>
+<text x="390" y="188" fill="#f19a71">⠛⠻⠿</text>
+<text x="417" y="188" fill="#73baff">⠿⠿⢿⣿</text>
+<text x="453" y="188" fill="#f18fab">⣿⣿⢿⣿</text>
+<text x="489" y="188" fill="#9ca7ff">⣿⡯⣿</text>
+<text x="516" y="188" fill="#f1ca76">⣿⣿⣿⣿⣿⣿</text>
+<text x="570" y="188" fill="#6dd8e3">⢽⣿⣿⡯⣶⣶⣶⣤⣤⢤⣤⣤⣤⣀⣀⣀⣀⣀⣀⣀</text>
+<text x="1011" y="188" fill="#6dd8e3">⢀⣀⣀⣀⣀⡠⣤</text>
 <text x="1083" y="188" fill="#64d8ae">│</text>
 <text x="12" y="206" fill="#64d8ae">│</text>
-<text x="435" y="206" fill="#64d8ae">⠈⠉⠉⠉</text>
-<text x="471" y="206" fill="#ca9af4">⠙⠛⠛</text>
-<text x="498" y="206" fill="#f19a71">⠫⠿⠿⠿</text>
-<text x="534" y="206" fill="#73baff">⢿⣿⣿⣿</text>
-<text x="570" y="206" fill="#f18fab">⣿⣿⣿⣿⣿</text>
-<text x="615" y="206" fill="#9ca7ff">⣿⣿⣿⣿⣿⣿</text>
-<text x="669" y="206" fill="#f1ca76">⣿⣿⣿⣿⣿</text>
-<text x="714" y="206" fill="#6dd8e3">⣿⣿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣯⣿⣿</text>
-<text x="984" y="206" fill="#f1ca76">⣿⣿⣿⣿⣿⣽</text>
-<text x="1038" y="206" fill="#9ca7ff">⣿⣿⣿⣿</text>
+<text x="471" y="206" fill="#64d8ae">⠉⠉⠉</text>
+<text x="498" y="206" fill="#ca9af4">⠉⠛⠛⠛</text>
+<text x="534" y="206" fill="#f19a71">⠻⠿⠿⠿</text>
+<text x="570" y="206" fill="#73baff">⠽⠿⣿</text>
+<text x="597" y="206" fill="#f18fab">⣿⣿⣿⣿⣿⣿</text>
+<text x="651" y="206" fill="#9ca7ff">⢽⣿⣿⣿⣿</text>
+<text x="696" y="206" fill="#f1ca76">⡯⣿⣿⣿⣿⣿</text>
+<text x="750" y="206" fill="#6dd8e3">⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿</text>
+<text x="1020" y="206" fill="#f1ca76">⣿⣿⣿⣿⣯</text>
+<text x="1065" y="206" fill="#9ca7ff">⣿</text>
 <text x="1083" y="206" fill="#64d8ae">│</text>
 <text x="12" y="224" fill="#64d8ae">│</text>
-<text x="588" y="224" fill="#64d8ae">⠉⠉⠉</text>
-<text x="615" y="224" fill="#ca9af4">⠉⠉⠙⠛⠛⠛</text>
-<text x="669" y="224" fill="#f19a71">⠛⠫⠿⠿⠿⠿⠿</text>
-<text x="732" y="224" fill="#73baff">⠿⠿⢽⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠿</text>
-<text x="948" y="224" fill="#f19a71">⠿⠿⠿⠿⠿⠿⠿⠝</text>
-<text x="1020" y="224" fill="#ca9af4">⠛⠛⠛⠛⠋</text>
-<text x="1065" y="224" fill="#64d8ae">⠉</text>
+<text x="615" y="224" fill="#64d8ae">⠈⠉⠉⠉</text>
+<text x="651" y="224" fill="#ca9af4">⠉⠉⠛⠛⠛</text>
+<text x="696" y="224" fill="#f19a71">⠛⠛⠻⠿⠿⠿⠿⠿</text>
+<text x="768" y="224" fill="#73baff">⠿⠯⠿⠿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⠿⠯</text>
+<text x="984" y="224" fill="#f19a71">⠿⠿⠿⠿⠿⠿⠿</text>
+<text x="1047" y="224" fill="#ca9af4">⠛⠛⠛</text>
 <text x="1083" y="224" fill="#64d8ae">│</text>
 <text x="12" y="242" fill="#64d8ae">│</text>
 <text x="1083" y="242" fill="#64d8ae">│</text>
@@ -100,14 +99,14 @@
 <text x="12" y="458" fill="#64d8ae">│</text>
 <text x="1083" y="458" fill="#64d8ae">│</text>
 <text x="12" y="476" fill="#64d8ae">│</text>
-<text x="30" y="476" fill="#64d8ae">GPU0 49.7C</text>
-<text x="138" y="476" fill="#ca9af4">GPU1 50.7C</text>
-<text x="246" y="476" fill="#f19a71">GPU2 51.7C</text>
-<text x="354" y="476" fill="#73baff">GPU3 52.7C</text>
-<text x="462" y="476" fill="#f18fab">GPU4 53.7C</text>
-<text x="570" y="476" fill="#9ca7ff">GPU5 54.7C</text>
-<text x="678" y="476" fill="#f1ca76">GPU6 55.7C</text>
-<text x="786" y="476" fill="#6dd8e3">GPU7 56.7C</text>
+<text x="30" y="476" fill="#64d8ae">GPU0 49.0C</text>
+<text x="138" y="476" fill="#ca9af4">GPU1 50.0C</text>
+<text x="246" y="476" fill="#f19a71">GPU2 51.0C</text>
+<text x="354" y="476" fill="#73baff">GPU3 52.0C</text>
+<text x="462" y="476" fill="#f18fab">GPU4 53.0C</text>
+<text x="570" y="476" fill="#9ca7ff">GPU5 54.0C</text>
+<text x="678" y="476" fill="#f1ca76">GPU6 55.0C</text>
+<text x="786" y="476" fill="#6dd8e3">GPU7 56.0C</text>
 <text x="1083" y="476" fill="#64d8ae">│</text>
 <text x="12" y="494" fill="#64d8ae">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
 <text x="12" y="512" fill="#45566c"> Tab focus  Enter expand  PgUp/Dn pages  [] devices  +/- zoom  p RDMA  b NVLink</text>

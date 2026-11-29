@@ -144,12 +144,12 @@ class DashboardTests(unittest.TestCase):
             seen.update(visible)
         self.assertEqual(seen, set(PANELS))
 
-    def test_default_ethernet_footer_includes_roce_netdevs_and_uses_window_average(self):
+    def test_ethernet_footer_and_chart_share_rolling_average(self):
         from xmon.core import metric
 
         dashboard = Dashboard()
         names = ("eth0", "eth1", "eth2", "gid-rdma", "physical-rdma", "eth-down", "virtual")
-        for tick, rate in ((1, 1e9), (2, 3e9)):
+        for tick, rate in ((1, 1e9), (8, 3e9), (9, 5e9)):
             rows = []
             for name in names:
                 if name != "virtual":
@@ -161,11 +161,17 @@ class DashboardTests(unittest.TestCase):
                                   topology={"devices": [{"netdevs": [{"name": "gid-rdma"}]}],
                                             "physical_ports": [{"netdev": "physical-rdma"}]}))
         text = dashboard.frame(72, 24).text()
-        self.assertIn("Ethernet/OS 60s avg GB/s | eth0 RX 2.0 TX 2.0 | +4 more", text)
+        self.assertIn("Ethernet/OS 5s avg GB/s | eth0 RX 4.0 TX 4.0 | +4 more", text)
         self.assertIn("SYNTHETIC warning", text)
         self.assertIn("IB / RoCE bandwidth", text)
-        self.assertIn("gid-rdma RX 2.0 TX 2.0", dashboard.summary())
-        self.assertIn("physical-rdma RX 2.0 TX 2.0", dashboard.summary())
+        self.assertIn("gid-rdma RX 4.0 TX 4.0", dashboard.summary())
+        self.assertIn("physical-rdma RX 4.0 TX 4.0", dashboard.summary())
+        series = dashboard.history.series("network")
+        self.assertEqual({s["points"][-1] for s in series}, {(9, 4.0)})
+        dashboard.focus, dashboard.expanded = "network", "network"
+        chart = dashboard.frame(120, 40).text()
+        self.assertIn("5s avg", chart)
+        self.assertIn("eth0 RX 4.0 TX 4.0", chart)
         self.assertIn("Network throughput", dashboard.frame(80, 24).text())
         self.assertIn("Network throughput", dashboard.frame(120, 40).text())
         dashboard.key("n")
@@ -209,6 +215,82 @@ class DashboardTests(unittest.TestCase):
                 self.assertTrue(any(row["entity"] == "GPU-fixture" for row in d.history.series(field)))
                 self.assertIn(title, d.summary())
 
+    def test_continuous_trends_smooth_and_error_counts_stay_exact(self):
+        from xmon.core import metric
+
+        panels = ("gpu", "power", "vram", "cpu", "memory", "disk", "nvlink", "errors")
+        d = Dashboard(panels)
+        fields = (
+            ("gpu", "GPU0", "gpu_busy", 1),
+            ("gpu", "GPU0", "power", 1),
+            ("gpu", "GPU0", "memory_used", 1024**3),
+            ("cpu", "total", "busy_pct", 1),
+            ("memory", "node", "used", 1024**3),
+            ("disk", "nvme0", "read_bytes_per_s", 1024**2),
+            ("gpu", "GPU0", "nvlink_rx", 10**9),
+            ("nvlink-link", "GPU0/L0", "nvlink_rx", 10**9),
+        )
+        for tick, value in ((1, 0), (2, 20), (3, 40)):
+            sample = dict(monotonic=tick, timestamp="test", sequence=tick,
+                          hostname="SYNTHETIC", issues=[], metrics=[
+                metric(group, entity, key, value * scale, "fixture")
+                for group, entity, key, scale in fields
+            ])
+            sample["metrics"] += [
+                metric(group, entity, key, 2**53 + tick, "events", kind="counter")
+                for group, entity, key in (
+                    ("gpu", "GPU0", "xid_errors"),
+                    ("gpu", "GPU0", "ecc_corrected"),
+                    ("nvlink-link", "GPU0/L0", "rx_errors"),
+                )
+            ]
+            d.update(sample)
+        for panel in panels[:-2]:
+            self.assertEqual(d.history.series(panel)[0]["points"][-1], (3, 20.0), panel)
+        for mode in ("node", "gpu", "link"):
+            rows = d.history.series("nvlink", nvlink_mode=mode)
+            self.assertTrue(any(row["points"][-1] == (3, 160.0) for row in rows), mode)
+        for panel in ("errors", "ecc_corrected", "nvlink-errors"):
+            self.assertEqual(d.history.series(panel)[0]["points"][-1], (3, 2**53 + 3), panel)
+        self.assertIn(f"GPU0 {2**53 + 3} events", d.summary())
+
+    def test_nvlink_uses_fixed_gigabits_and_decimal_ticks(self):
+        from xmon.core import metric
+        from xmon.charts import chart
+
+        d = Dashboard(["nvlink"])
+        sample = next(demo_samples(1))
+        sample["metrics"] = [
+            metric("gpu", "GPU0", "nvlink_rx", 5.4e12, "B/s"),
+            metric("gpu", "GPU0", "nvlink_tx", 2e8, "B/s"),
+        ] + [
+            metric("nvlink-link", f"GPU0/L{i}", "nvlink_rx", rate, "B/s",
+                   source=f"NVML GPU0 L{i}")
+            for i, rate in enumerate((2e11, 3e11, 4e11, 5e11, 1.8e12))
+        ]
+        d.update(sample)
+        text = d.frame(120, 40).text()
+        self.assertIn("Gb/s auto", text)
+        self.assertIn("50,000.0", text)
+        self.assertIn("RX 43,200.0 TX 1.6", text)
+        self.assertNotRegex(text, r"\de[+-]\d")
+        self.assertIn("(Gb/s, 5s avg)", d.summary())
+
+        d.nvlink_mode = "link"
+        for page, label in enumerate(("GPU0 L0 RX 1,600.0", "GPU0 L4 RX 14,400.0")):
+            canvas = Canvas(120, 40)
+            pages = chart(canvas, "nvlink", (0, 0, 120, 40), d.history,
+                          nvlink_mode="link", device_page=page)
+            self.assertEqual(pages, 2)
+            self.assertIn("Gb/s auto", canvas.text())
+            self.assertIn("15,000.0", canvas.text())
+            self.assertNotRegex(canvas.text(), r"\de[+-]\d")
+            self.assertIn(label, canvas.text())
+        self.assertIn("(Gb/s, 5s avg)", d.summary())
+        self.assertIn("GPU0 L4 RX 14,400.0", d.summary())
+        self.assertEqual(d.history.series("nvlink", nvlink_mode="link")[-1]["points"][-1][1], 14400)
+        self.assertEqual(sample["metrics"][-1]["value"], 1.8e12)
+
     def test_nvlink_link_and_error_views_use_distinct_units(self):
         from xmon.core import metric
 
@@ -221,7 +303,7 @@ class DashboardTests(unittest.TestCase):
         d.update(data)
         d.key("b")
         d.key("b")
-        self.assertIn("GPU2 L17 RX 2.0", d.frame(120, 40).text())
+        self.assertIn("GPU2 L17 RX 16.0", d.frame(120, 40).text())
         d.key("b")
-        self.assertIn("GPU2 L17 3.0events", d.frame(120, 40).text())
+        self.assertIn("GPU2 L17 3 events", d.frame(120, 40).text())
         self.assertIn("RX errors", d.frame(120, 40).text())

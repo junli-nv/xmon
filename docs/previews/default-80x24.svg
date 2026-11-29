@@ -11,32 +11,31 @@
 <text x="687" y="44" fill="#64d8ae">l:NVL</text>
 <text x="12" y="62" fill="#64d8ae">┌─ GPU utilization 60s devices 1/2 ────────────────────────────────────────────┐</text>
 <text x="12" y="80" fill="#64d8ae">│</text>
-<text x="30" y="80" fill="#45566c">%</text>
+<text x="30" y="80" fill="#45566c">% | 5s avg</text>
 <text x="723" y="80" fill="#64d8ae">│</text>
 <text x="12" y="98" fill="#64d8ae">│</text>
 <text x="21" y="98" fill="#45566c">   100</text>
-<text x="84" y="98" fill="#45566c">┄┄┄┄┄</text>
-<text x="129" y="98" fill="#9ca7ff">⢀⣀⣀⣀⣀⢤⣤⣤⣤⣤⣤⣤⣶⠶⠶⠶⠶⠶⣶⣶⣶⣶⣦⣤⣤⣤⣤⢤⣤⣤⣤⣤</text>
-<text x="417" y="98" fill="#f18fab">⣤⣤</text>
-<text x="435" y="98" fill="#73baff">⣤⣤⣤⣤</text>
-<text x="471" y="98" fill="#f19a71">⣤⣤⣤</text>
-<text x="498" y="98" fill="#ca9af4">⣤⣄⣀⣀</text>
-<text x="534" y="98" fill="#64d8ae">⣀⡀</text>
-<text x="552" y="98" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄</text>
-<text x="651" y="98" fill="#9ca7ff">⢀⣀⣀⣀⣀⣤⣤</text>
+<text x="84" y="98" fill="#45566c">┄┄┄┄┄┄┄┄</text>
+<text x="156" y="98" fill="#9ca7ff">⣀⣀⣀⣀⢤⣤⣤⣤⣤⣤⣤⣴⣶⡶⠶⠶⠶⢶⣶⣶⣦⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤</text>
+<text x="435" y="98" fill="#f18fab">⣤⣤</text>
+<text x="453" y="98" fill="#73baff">⣤⣤⣤⣤</text>
+<text x="489" y="98" fill="#f19a71">⣤⣤⣤</text>
+<text x="516" y="98" fill="#ca9af4">⣤⣄⣀⣀</text>
+<text x="552" y="98" fill="#64d8ae">⣀⣀</text>
+<text x="570" y="98" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="678" y="98" fill="#9ca7ff">⣀⣀⣀⣀</text>
 <text x="723" y="98" fill="#64d8ae">│</text>
 <text x="12" y="116" fill="#64d8ae">│</text>
 <text x="21" y="116" fill="#45566c">    50</text>
-<text x="84" y="116" fill="#9ca7ff">⠾⠿⠿⠿⠿⠿</text>
-<text x="138" y="116" fill="#f18fab">⠿⠿⠿⠿⠿</text>
-<text x="183" y="116" fill="#73baff">⠿⠿⠿</text>
-<text x="210" y="116" fill="#f19a71">⠿⠿⠛⠛</text>
-<text x="246" y="116" fill="#ca9af4">⠛⠛⠛⠋⠉</text>
-<text x="291" y="116" fill="#64d8ae">⠉⠉⠉⠁</text>
-<text x="327" y="116" fill="#45566c">┄┄┄┄┄┄┄┄┄</text>
-<text x="408" y="116" fill="#9ca7ff">⠈⠉⠉⠉⠉⠙⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠻⠾⠿⠿⠿⠿⠿</text>
-<text x="660" y="116" fill="#f18fab">⠿⠿⠿⠿</text>
-<text x="696" y="116" fill="#73baff">⠿⠿</text>
+<text x="84" y="116" fill="#9ca7ff">⠛⠒⠛⠿⠿⠿⠿⠿</text>
+<text x="156" y="116" fill="#f18fab">⠿⠿⠿⠿⠿</text>
+<text x="201" y="116" fill="#73baff">⠿⠿⠿</text>
+<text x="228" y="116" fill="#f19a71">⠿⠿</text>
+<text x="246" y="116" fill="#ca9af4">⠖⠛⠛⠛⠛⠛⠉⠉</text>
+<text x="318" y="116" fill="#64d8ae">⠉⠉⠉</text>
+<text x="345" y="116" fill="#45566c">┄┄┄┄┄┄┄┄┄┄</text>
+<text x="435" y="116" fill="#9ca7ff">⠉⠉⠉⠉⠉⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠒⠿⠿⠿⠿⠿</text>
+<text x="678" y="116" fill="#f18fab">⠿⠿⠿⠿</text>
 <text x="723" y="116" fill="#64d8ae">│</text>
 <text x="12" y="134" fill="#64d8ae">│</text>
 <text x="21" y="134" fill="#45566c">     0</text>
@@ -50,33 +49,33 @@
 <text x="12" y="170" fill="#64d8ae">│</text>
 <text x="723" y="170" fill="#64d8ae">│</text>
 <text x="12" y="188" fill="#64d8ae">│</text>
-<text x="30" y="188" fill="#64d8ae">GPU0 47.2%</text>
-<text x="138" y="188" fill="#ca9af4">GPU1 50.5%</text>
-<text x="246" y="188" fill="#f19a71">GPU2 56.2%</text>
-<text x="354" y="188" fill="#73baff">GPU3 63.7%</text>
-<text x="462" y="188" fill="#f18fab">GPU4 71.8%</text>
-<text x="570" y="188" fill="#9ca7ff">GPU5 79.5%</text>
+<text x="30" y="188" fill="#64d8ae">GPU0 47.4%</text>
+<text x="138" y="188" fill="#ca9af4">GPU1 49.0%</text>
+<text x="246" y="188" fill="#f19a71">GPU2 53.2%</text>
+<text x="354" y="188" fill="#73baff">GPU3 59.6%</text>
+<text x="462" y="188" fill="#f18fab">GPU4 67.4%</text>
+<text x="570" y="188" fill="#9ca7ff">GPU5 75.4%</text>
 <text x="723" y="188" fill="#64d8ae">│</text>
 <text x="12" y="206" fill="#64d8ae">└──────────────────────────────────────────────────────────────────────────────┘</text>
 <text x="12" y="224" fill="#45566c">┌─ IB / RoCE bandwidth [logical] 60s 1─┐┌─ Network throughput 60s ─────────────┐</text>
 <text x="12" y="242" fill="#45566c">│</text>
-<text x="30" y="242" fill="#45566c">Gb/s auto | legend avg</text>
+<text x="30" y="242" fill="#45566c">Gb/s auto | 5s avg</text>
 <text x="363" y="242" fill="#45566c">││</text>
-<text x="390" y="242" fill="#45566c">GB/s auto | legend avg</text>
+<text x="390" y="242" fill="#45566c">GB/s auto | 5s avg</text>
 <text x="723" y="242" fill="#45566c">│</text>
 <text x="12" y="260" fill="#45566c">│ 300.0</text>
 <text x="84" y="260" fill="#45566c">┄┄┄┄┄┄┄┄┄</text>
-<text x="165" y="260" fill="#73baff">⣠⣄⠤⠶⠦⠤⣤⣄</text>
-<text x="237" y="260" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="165" y="260" fill="#73baff">⣀⣀⣀⠤⠦⠤⠦⣄⣀⣀</text>
+<text x="255" y="260" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="363" y="260" fill="#45566c">││   0.2</text>
-<text x="444" y="260" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄</text>
-<text x="552" y="260" fill="#f1ca76">⢀⣀⣀⣀⣀⣀⡠⠤⠤⠤⠤⠤⠤⠔⠒⠒⠒⠒</text>
+<text x="444" y="260" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="561" y="260" fill="#f1ca76">⢀⣀⣀⣀⣀⣀⡠⠤⠤⠤⠤⠤⠤⠔⠒⠒⠒</text>
 <text x="723" y="260" fill="#45566c">│</text>
 <text x="12" y="278" fill="#45566c">│</text>
-<text x="84" y="278" fill="#73baff">⣤⣄⣀⣤⡤⠤⠞⠋⠉</text>
-<text x="237" y="278" fill="#73baff">⠉⠛⠣⠤⢤⣄⣀⣤⣄⠤⠶⠓⠉</text>
+<text x="84" y="278" fill="#73baff">⠦⣄⣀⣤⣄⡠⠶⠖⠊⠉</text>
+<text x="246" y="278" fill="#73baff">⠉⠓⠢⠶⢄⣀⣤⣄⣀⠴⠦⠒</text>
 <text x="363" y="278" fill="#45566c">││</text>
-<text x="444" y="278" fill="#f1ca76">⠒⠒⠒⠒⠒⠊⠉⠉⠉⠉⠉⠉⠁</text>
+<text x="444" y="278" fill="#f1ca76">⠒⠒⠒⠒⠒⠒⠊⠉⠉⠉⠉⠉⠉⠁</text>
 <text x="723" y="278" fill="#45566c">│</text>
 <text x="12" y="296" fill="#45566c">│ 150.0</text>
 <text x="84" y="296" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
@@ -101,7 +100,7 @@
 <text x="363" y="350" fill="#45566c">││</text>
 <text x="723" y="350" fill="#45566c">│</text>
 <text x="12" y="368" fill="#45566c">│</text>
-<text x="30" y="368" fill="#73baff">mlx5_0:1 RX 201.0 TX 216.0</text>
+<text x="30" y="368" fill="#73baff">mlx5_0:1 RX 203.3 TX 218.3</text>
 <text x="363" y="368" fill="#45566c">││</text>
 <text x="390" y="368" fill="#f1ca76">eth-example RX 0.2 TX 0.2</text>
 <text x="723" y="368" fill="#45566c">│</text>

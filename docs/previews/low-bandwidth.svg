@@ -7,7 +7,7 @@
 <text x="201" y="44" fill="#45566c">c:CPU m:RAM n:NET d:DISK t:TOP w:W h:TEMP f:CLK e:TEN l:NVL j:ERR </text>
 <text x="12" y="62" fill="#64d8ae">┌─ IB / RoCE bandwidth [logical] 60s ──────────────────────────────────────────────────────────────────────────────────┐</text>
 <text x="12" y="80" fill="#64d8ae">│</text>
-<text x="30" y="80" fill="#45566c">Gb/s auto | legend avg</text>
+<text x="30" y="80" fill="#45566c">Gb/s auto | 5s avg</text>
 <text x="876" y="80" fill="#45566c">RX solid / TX dashed</text>
 <text x="1083" y="80" fill="#64d8ae">│</text>
 <text x="12" y="98" fill="#64d8ae">│</text>

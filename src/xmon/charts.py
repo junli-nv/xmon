@@ -1,6 +1,6 @@
 """Readable chart panels with a shared scale for comparable devices."""
 import math
-from .history import DEFAULT_WINDOW, GPU_VIEWS, PANELS
+from .history import DEFAULT_WINDOW, GPU_VIEWS, PANELS, TREND_AVERAGE_SECONDS, is_count_view
 
 
 def nice(value):
@@ -18,23 +18,22 @@ def latest(series):
     return series["points"][-1][1] if series["points"] else None
 
 
-def legend(group, unit, compact=False, *, average=False):
+def legend(group, unit, compact=False, *, count=False):
     first = group[0]
     name = short(first["label"])
     if first["direction"]:
         values = []
+        number_format = ",.1f" if unit == "Gb/s" else ".1f"
         for series in group:
-            if average:
-                measured = [value for _, value in series["points"] if value is not None]
-                value = sum(measured) / len(measured) if measured else None
-            else:
-                value = latest(series)
-            text = "-" if value is None else f"{value:.1f}"
+            value = latest(series)
+            text = "-" if value is None else format(value, number_format)
             values.append(series["direction"] + " " + text)
         return name + " " + " ".join(values)
     value = latest(first)
     if value is None:
         return name + " N/A"
+    if count:
+        return f"{name} {int(value)} {unit.strip()}"
     cap = first["capacity"]
     if cap and compact:
         return f"{name} {value:.0f}/{cap:.0f} {value/cap*100:.0f}%"
@@ -55,12 +54,14 @@ def chart(canvas, panel, rect, history, window=DEFAULT_WINDOW, end=None, device_
             title, unit = "NVLink RX errors [link]", "events"
         else:
             title += " ["+nvlink_mode+"]"
-    series = history.series(metric_view or panel, window, end, scope, nvlink_mode)
+    view = metric_view or panel
+    count = is_count_view(view, nvlink_mode)
+    series = history.series(view, window, end, scope, nvlink_mode)
     grouped = {}
     for item in series:
         grouped.setdefault(item["entity"], []).append(item)
     groups = list(grouped.values())
-    labels = [legend(group, unit, compact=width < 60, average=panel in ("rdma", "network")) for group in groups]
+    labels = [legend(group, unit, compact=width < 60, count=count) for group in groups]
     column_width = min(max((len(t)+2 for t in labels), default=18), max(18, width-4))
     columns = max(1, (width-4)//column_width)
     # Leave room for the plot and derive RDMA page capacity from the legend.
@@ -87,15 +88,16 @@ def chart(canvas, panel, rect, history, window=DEFAULT_WINDOW, end=None, device_
     maximum = fixed or max((s["capacity"] or 0 for s in series), default=0)
     if not maximum:
         maximum = nice(max((v for s in series for _, v in s["points"] if v is not None), default=0))
-    if panel in ("rdma", "network"):
+    if panel in ("rdma", "network", "nvlink") and not count:
         maximum = max(0.2, maximum)  # Keep all three one-decimal tick labels distinct.
     ticks = [maximum, maximum/2, 0]
-    tick_labels = [f"{value:.1f}" if panel in ("rdma", "network") else f"{value:.3g}" for value in ticks]
+    tick_format = {"nvlink": ",.1f", "rdma": ".1f", "network": ".1f"}.get(panel, ".3g")
+    tick_labels = [format(value, tick_format) for value in ticks]
     axis_width = max(6, max(map(len, tick_labels)))
     px, py, pw, ph = x+axis_width+2, y+2, width-axis_width-4, height-legend_rows-5
     unit_label = unit + (" auto" if not fixed and not any(s["capacity"] for s in plotted) else "")
-    if panel in ("rdma", "network"):
-        unit_label += " | legend avg"
+    if not count:
+        unit_label += f" | {TREND_AVERAGE_SECONDS}s avg"
     canvas.put(x+2, y+1, unit_label, 8, width-4)
     for fraction, label in zip((0, .5, 1), tick_labels):
         row = py + round(fraction*(ph-1))
@@ -125,6 +127,6 @@ def chart(canvas, panel, rect, history, window=DEFAULT_WINDOW, end=None, device_
             elif states == {"disabled"}:
                 message = "NVML unavailable; try --gpu-advanced"
         canvas.put(px+1, py+max(0, ph//2), message, 0, pw-2)
-    if any(s["direction"] for s in plotted) and (panel not in ("rdma", "network") or width >= 48):
+    if any(s["direction"] for s in plotted) and len(unit_label) + 26 <= width:
         canvas.put(x+width-24, y+1, "RX solid / TX dashed", 8, 22)
     return pages

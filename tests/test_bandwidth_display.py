@@ -1,6 +1,7 @@
 import copy
 import re
 import unittest
+from unittest.mock import patch
 from xmon.core import metric
 from xmon.dashboard import Dashboard
 from xmon.charts import chart
@@ -26,9 +27,9 @@ class BandwidthDisplayTests(unittest.TestCase):
         text = d.frame(120, 30).text()
         self.assertIn("Gb/s", text)
         self.assertIn("RX 0.0 TX 0.0", text)
-        self.assertIn("legend avg", text)
+        self.assertIn("5s avg", text)
         self.assertNotRegex(text, r"\de[+-]\d")
-        self.assertIn("(Gb/s, 60s avg)", d.summary())
+        self.assertIn("(Gb/s, 5s avg)", d.summary())
         self.assertIn("RX 0.0", d.summary())
         self.assertEqual(original, saved)
 
@@ -74,14 +75,29 @@ class BandwidthDisplayTests(unittest.TestCase):
         self.assertIn("RX 0.0 TX 0.0", canvas.text())
         self.assertIn("Gb/s", canvas.text())
 
-    def test_avg_legend_ignores_missing_and_tracks_visible_window(self):
+    def test_rising_traffic_legend_matches_last_point_and_zoom(self):
         d = Dashboard(["rdma"])
-        for at, value in ((1, 75e9), (10, 12.5e9), (15, None), (20, 37.5e9)):
-            d.update(sample([value, None], at=at))
-        d.window = 15
-        self.assertIn("port0 RX 200.0 TX 200.0", d.summary())
-        self.assertIn("port1 RX - TX -", d.summary())
-        self.assertIn("port0 RX 200.0 TX 200.0", d.frame(120, 30).text())
+        for at, speed in ((1, 0), (2, 400), (3, 800), (4, 800), (5, 800), (6, 800)):
+            d.update(sample([speed * 1e9 / 8], at=at))
+        with patch.object(Canvas, "curve", autospec=True) as draw:
+            text = d.frame(120, 30).text()
+        self.assertIn("port0 RX 720.0 TX 720.0", text)
+        self.assertIn("port0 RX 720.0 TX 720.0", d.summary())
+        self.assertEqual([call.args[2][-1] for call in draw.call_args_list], [(6, 720)] * 2)
+        d.key("-")
+        self.assertIn("port0 RX 720.0 TX 720.0", d.frame(120, 30).text())
+        d.update(sample([100e9], at=7))
+        self.assertIn("port0 RX 800.0 TX 800.0", d.summary())
+
+    def test_average_has_no_lookahead_and_preserves_gaps(self):
+        h = History()
+        for at, speed in ((1, 100), (4, 200), (5, None), (6, 400), (9, 800)):
+            h.update(sample([speed * 1e9 / 8 if speed is not None else None], at=at))
+        points = h.series("rdma", window=2, end=6)[0]["points"]
+        self.assertEqual(points, [(4, 150.0), (5, None), (6, 400.0)])
+        canvas = Canvas(80, 24)
+        chart(canvas, "rdma", (0, 0, 80, 24), h, end=5)
+        self.assertIn("port0 RX - TX -", canvas.text())
 
     def test_mixed_rdma_speeds_prioritize_eight_active_workload_ports(self):
         metrics = []

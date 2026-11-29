@@ -13,12 +13,12 @@
 <text x="12" y="62" fill="#64d8ae">┌─ GPU utilization 60s ─────────────────────────────┐</text>
 <text x="489" y="62" fill="#45566c">┌─ GPU memory 60s ──────────────────────────────────┐┌─ GPU power 60s ────────────────────────────────────┐</text>
 <text x="12" y="80" fill="#64d8ae">│</text>
-<text x="30" y="80" fill="#45566c">%</text>
+<text x="30" y="80" fill="#45566c">% | 5s avg</text>
 <text x="480" y="80" fill="#64d8ae">│</text>
 <text x="489" y="80" fill="#45566c">│</text>
-<text x="507" y="80" fill="#45566c">GiB</text>
+<text x="507" y="80" fill="#45566c">GiB | 5s avg</text>
 <text x="957" y="80" fill="#45566c">││</text>
-<text x="984" y="80" fill="#45566c">W auto</text>
+<text x="984" y="80" fill="#45566c">W auto | 5s avg</text>
 <text x="1443" y="80" fill="#45566c">│</text>
 <text x="12" y="98" fill="#64d8ae">│</text>
 <text x="21" y="98" fill="#45566c">   100</text>
@@ -30,140 +30,143 @@
 <text x="1038" y="98" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="1443" y="98" fill="#45566c">│</text>
 <text x="12" y="116" fill="#64d8ae">│</text>
-<text x="129" y="116" fill="#6dd8e3">⡠⠤⠤⣤⠤⢤⣤</text>
-<text x="192" y="116" fill="#f1ca76">⣤⣀</text>
-<text x="210" y="116" fill="#9ca7ff">⣀⣀</text>
-<text x="228" y="116" fill="#f18fab">⣀</text>
-<text x="444" y="116" fill="#6dd8e3">⢀⡠⠤</text>
+<text x="138" y="116" fill="#6dd8e3">⢀⡠⠤⣤⡤⠤⣤⣄</text>
+<text x="210" y="116" fill="#f1ca76">⣀</text>
+<text x="219" y="116" fill="#9ca7ff">⣀</text>
+<text x="228" y="116" fill="#f18fab">⣀⡀</text>
+<text x="462" y="116" fill="#6dd8e3">⣀</text>
 <text x="480" y="116" fill="#64d8ae">│</text>
 <text x="489" y="116" fill="#45566c">│</text>
 <text x="957" y="116" fill="#45566c">││</text>
 <text x="1038" y="116" fill="#6dd8e3">⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿⠿</text>
 <text x="1443" y="116" fill="#45566c">│</text>
 <text x="12" y="134" fill="#64d8ae">│</text>
-<text x="102" y="134" fill="#6dd8e3">⡠⠒⡩</text>
-<text x="129" y="134" fill="#f1ca76">⠔⠉⡩</text>
-<text x="156" y="134" fill="#9ca7ff">⠔⠉⡡</text>
-<text x="183" y="134" fill="#f18fab">⠔</text>
-<text x="192" y="134" fill="#6dd8e3">⣉⡣⡋</text>
-<text x="219" y="134" fill="#f1ca76">⡫⢽</text>
-<text x="237" y="134" fill="#9ca7ff">⢻⢽</text>
-<text x="255" y="134" fill="#f18fab">⠭⣛</text>
-<text x="273" y="134" fill="#73baff">⠶⡶</text>
-<text x="291" y="134" fill="#f19a71">⢖⡶</text>
-<text x="309" y="134" fill="#ca9af4">⢦</text>
-<text x="318" y="134" fill="#64d8ae">⠤⣀</text>
-<text x="417" y="134" fill="#6dd8e3">⢀⠤⠊⡡</text>
-<text x="453" y="134" fill="#f1ca76">⠤⢊</text>
+<text x="111" y="134" fill="#6dd8e3">⢀⠤⢊⠥</text>
+<text x="147" y="134" fill="#f1ca76">⠒⢊</text>
+<text x="165" y="134" fill="#9ca7ff">⠤⠊⢉</text>
+<text x="192" y="134" fill="#f18fab">⠤</text>
+<text x="201" y="134" fill="#6dd8e3">⠚⡫⢝</text>
+<text x="228" y="134" fill="#f1ca76">⣛⣽</text>
+<text x="246" y="134" fill="#9ca7ff">⠽⣿⡫</text>
+<text x="273" y="134" fill="#f18fab">⡻</text>
+<text x="282" y="134" fill="#73baff">⣶⢶</text>
+<text x="300" y="134" fill="#f19a71">⠶⡦</text>
+<text x="318" y="134" fill="#ca9af4">⠤⡤</text>
+<text x="336" y="134" fill="#64d8ae">⢄⡀</text>
+<text x="435" y="134" fill="#6dd8e3">⡠⠔⠉</text>
+<text x="462" y="134" fill="#f1ca76">⡠</text>
 <text x="480" y="134" fill="#64d8ae">│</text>
 <text x="489" y="134" fill="#45566c">│</text>
-<text x="669" y="134" fill="#6dd8e3">⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⠤⠤⠤⠤⠤⠤⠤⠤⠤⣤⣤⣔⣒⣒⣒⣒⣒⣒⣒⣒</text>
+<text x="678" y="134" fill="#6dd8e3">⢀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⡠⠤⠤⠤⠤⠤⠤⠤⠤⢤⣤⣤⣒⣒⣒⣒⣒⣒⣒</text>
 <text x="957" y="134" fill="#45566c">││</text>
 <text x="1038" y="134" fill="#f18fab">⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿</text>
 <text x="1443" y="134" fill="#45566c">│</text>
 <text x="12" y="152" fill="#64d8ae">│</text>
-<text x="84" y="152" fill="#6dd8e3">⠔⠉</text>
-<text x="102" y="152" fill="#f1ca76">⡠⠎</text>
-<text x="120" y="152" fill="#9ca7ff">⢀⠔⠉</text>
-<text x="147" y="152" fill="#f18fab">⡠⠔⠉</text>
-<text x="174" y="152" fill="#73baff">⡠⠊</text>
-<text x="210" y="152" fill="#6dd8e3">⠉⡱⠴⣑</text>
-<text x="246" y="152" fill="#f1ca76">⠤⡛</text>
-<text x="264" y="152" fill="#9ca7ff">⢍</text>
-<text x="273" y="152" fill="#f18fab">⠢⢌</text>
-<text x="291" y="152" fill="#73baff">⠑⠬⡑</text>
-<text x="318" y="152" fill="#f19a71">⡍</text>
-<text x="327" y="152" fill="#ca9af4">⠢⢍</text>
-<text x="345" y="152" fill="#64d8ae">⠢⢄</text>
-<text x="399" y="152" fill="#6dd8e3">⡠⠊⢁</text>
-<text x="426" y="152" fill="#f1ca76">⠤⠊</text>
-<text x="444" y="152" fill="#9ca7ff">⢀⠎⢁</text>
+<text x="84" y="152" fill="#6dd8e3">⢀⠤⠊⢁</text>
+<text x="120" y="152" fill="#f1ca76">⠔⠁</text>
+<text x="138" y="152" fill="#9ca7ff">⡠⠊⢁</text>
+<text x="165" y="152" fill="#f18fab">⠤⠊⢁</text>
+<text x="192" y="152" fill="#73baff">⠤⠊</text>
+<text x="210" y="152" fill="#f19a71">⠉⠁</text>
+<text x="228" y="152" fill="#6dd8e3">⢉⠶⢍</text>
+<text x="255" y="152" fill="#f1ca76">⡢⡜</text>
+<text x="273" y="152" fill="#9ca7ff">⠯⡑</text>
+<text x="291" y="152" fill="#f18fab">⠤⡉</text>
+<text x="309" y="152" fill="#73baff">⠪⡉</text>
+<text x="327" y="152" fill="#f19a71">⢎</text>
+<text x="336" y="152" fill="#ca9af4">⠑⢌</text>
+<text x="354" y="152" fill="#64d8ae">⠑⠤⡀</text>
+<text x="408" y="152" fill="#6dd8e3">⢀⠔⠉</text>
+<text x="435" y="152" fill="#f1ca76">⡠⠔⠉</text>
+<text x="462" y="152" fill="#9ca7ff">⡠</text>
 <text x="480" y="152" fill="#64d8ae">│</text>
 <text x="489" y="152" fill="#45566c">│</text>
-<text x="561" y="152" fill="#6dd8e3">⠶⠭⠭⠭⠭⠭⠭⣭⣭⣭⣛⣛</text>
-<text x="669" y="152" fill="#f1ca76">⣒⣒⣒⣒⣒⣒⠶⠶⠶⠭⠭⠭⠭⠭⠭⣭⣭⣝⣛⣛</text>
-<text x="849" y="152" fill="#9ca7ff">⣒⣒⣒⣒⣒⣒⠶⠶⠶⠭⠭</text>
+<text x="561" y="152" fill="#6dd8e3">⠶⠶⠮⠭⠭⠭⠭⠭⢭⣭⣭⣝⣛⣓</text>
+<text x="687" y="152" fill="#f1ca76">⣒⣒⣒⣒⣒⡲⠶⠶⠮⠭⠭⠭⠭⠭⢭⣭⣭⣛⣛⣓</text>
+<text x="867" y="152" fill="#9ca7ff">⣒⣒⣒⣒⣒⡲⠶⠶⠮</text>
 <text x="957" y="152" fill="#45566c">││</text>
 <text x="1038" y="152" fill="#64d8ae">⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒</text>
 <text x="1443" y="152" fill="#45566c">│</text>
 <text x="12" y="170" fill="#64d8ae">│</text>
-<text x="84" y="170" fill="#f1ca76">⠔⠉</text>
-<text x="102" y="170" fill="#9ca7ff">⡠⠔⠁</text>
-<text x="129" y="170" fill="#f18fab">⡠⠊</text>
-<text x="147" y="170" fill="#73baff">⢀⠔⠉</text>
-<text x="174" y="170" fill="#f19a71">⡠</text>
-<text x="201" y="170" fill="#ca9af4">⡠⠋</text>
-<text x="219" y="170" fill="#64d8ae">⡠⠔</text>
-<text x="237" y="170" fill="#6dd8e3">⠑⠤⡉</text>
-<text x="264" y="170" fill="#f1ca76">⠢⡉</text>
-<text x="282" y="170" fill="#9ca7ff">⠢⡉</text>
-<text x="300" y="170" fill="#f18fab">⠦⡑</text>
-<text x="318" y="170" fill="#73baff">⠬⡑</text>
-<text x="336" y="170" fill="#f19a71">⠤⡑</text>
-<text x="354" y="170" fill="#ca9af4">⠤⡑</text>
-<text x="372" y="170" fill="#6dd8e3">⢄⠤⠊</text>
-<text x="399" y="170" fill="#f1ca76">⢀⠔⠁</text>
-<text x="426" y="170" fill="#9ca7ff">⡤⠊⢁</text>
-<text x="453" y="170" fill="#f18fab">⠤⠃</text>
+<text x="84" y="170" fill="#6dd8e3">⠁</text>
+<text x="93" y="170" fill="#f1ca76">⡠⠊⢁</text>
+<text x="120" y="170" fill="#9ca7ff">⠤⠊</text>
+<text x="138" y="170" fill="#f18fab">⢀⠔⠁</text>
+<text x="165" y="170" fill="#73baff">⡤⠊⠁</text>
+<text x="210" y="170" fill="#ca9af4">⡠⠎⠁</text>
+<text x="237" y="170" fill="#64d8ae">⡔⠉</text>
+<text x="255" y="170" fill="#6dd8e3">⠣⢌</text>
+<text x="273" y="170" fill="#f1ca76">⠢⢌</text>
+<text x="291" y="170" fill="#9ca7ff">⠑⢌</text>
+<text x="309" y="170" fill="#f18fab">⠣⡈</text>
+<text x="327" y="170" fill="#73baff">⠢⢍</text>
+<text x="345" y="170" fill="#f19a71">⠢⢍</text>
+<text x="363" y="170" fill="#ca9af4">⠢⡌</text>
+<text x="381" y="170" fill="#64d8ae">⠢</text>
+<text x="390" y="170" fill="#6dd8e3">⡠⠔⠁</text>
+<text x="417" y="170" fill="#f1ca76">⡠⠋</text>
+<text x="435" y="170" fill="#9ca7ff">⡠⠔⠉</text>
+<text x="462" y="170" fill="#f18fab">⡠</text>
 <text x="480" y="170" fill="#64d8ae">│</text>
 <text x="489" y="170" fill="#45566c">│</text>
-<text x="561" y="170" fill="#9ca7ff">⠭⠭⣭⣭⣛⣛⣛</text>
-<text x="624" y="170" fill="#f18fab">⣒⣒⣒⣒⣒⣒⡲⠶⠮⠭⠭⠭⠭⠭⠭⣭⣭⣛⣛⣛</text>
-<text x="804" y="170" fill="#73baff">⣒⣒⣒⣒⣒⣒⠶⠶⠭⠭⠭⠭⠭⠭⠭⣭</text>
+<text x="561" y="170" fill="#9ca7ff">⠭⠭⠭⢭⣭⣝⣛⣛⣓</text>
+<text x="642" y="170" fill="#f18fab">⣒⣒⣒⣒⣒⡲⠶⠶⠭⠭⠭⠭⠭⠭⢭⣭⣝⣛⣛⣓</text>
+<text x="822" y="170" fill="#73baff">⣒⣒⣒⣒⣒⡲⠶⠮⠭⠭⠭⠭⠭⠭</text>
 <text x="957" y="170" fill="#45566c">││</text>
 <text x="1443" y="170" fill="#45566c">│</text>
 <text x="12" y="188" fill="#64d8ae">│</text>
-<text x="84" y="188" fill="#9ca7ff">⡠⠊</text>
-<text x="102" y="188" fill="#f18fab">⡠⠔⠉</text>
-<text x="129" y="188" fill="#73baff">⡠⠔⠁</text>
-<text x="156" y="188" fill="#f19a71">⡠⠋</text>
-<text x="174" y="188" fill="#ca9af4">⡠⠔⠉</text>
-<text x="201" y="188" fill="#64d8ae">⡠⠊⠁</text>
-<text x="255" y="188" fill="#6dd8e3">⠈⠑⠬⡣</text>
-<text x="291" y="188" fill="#f1ca76">⢌⡢</text>
-<text x="309" y="188" fill="#9ca7ff">⢌</text>
-<text x="318" y="188" fill="#f18fab">⠢⢌</text>
-<text x="336" y="188" fill="#73baff">⠑</text>
-<text x="345" y="188" fill="#6dd8e3">⣕⠤⡋⢣</text>
-<text x="381" y="188" fill="#f1ca76">⢭⠪⣁</text>
-<text x="408" y="188" fill="#9ca7ff">⠤⠊</text>
-<text x="426" y="188" fill="#f18fab">⡠⠎⢁</text>
-<text x="453" y="188" fill="#73baff">⠤⠊</text>
+<text x="84" y="188" fill="#f1ca76">⢎</text>
+<text x="93" y="188" fill="#9ca7ff">⠤⠊⢁</text>
+<text x="120" y="188" fill="#f18fab">⠤⠊⢁</text>
+<text x="147" y="188" fill="#73baff">⠤⠊</text>
+<text x="165" y="188" fill="#f19a71">⡠⠎</text>
+<text x="183" y="188" fill="#ca9af4">⢀⠤⠊</text>
+<text x="210" y="188" fill="#64d8ae">⡠⠔⠉</text>
+<text x="273" y="188" fill="#6dd8e3">⠉⠢⢍</text>
+<text x="300" y="188" fill="#f1ca76">⠢⢕</text>
+<text x="318" y="188" fill="#9ca7ff">⠬⡑</text>
+<text x="336" y="188" fill="#f18fab">⠤⡑</text>
+<text x="354" y="188" fill="#73baff">⠤</text>
+<text x="363" y="188" fill="#6dd8e3">⡣⢜⠙</text>
+<text x="390" y="188" fill="#f1ca76">⣬⠕⠭</text>
+<text x="417" y="188" fill="#9ca7ff">⡠⠊⡡</text>
+<text x="444" y="188" fill="#f18fab">⠔⠉</text>
+<text x="462" y="188" fill="#73baff">⡠</text>
 <text x="480" y="188" fill="#64d8ae">│</text>
 <text x="489" y="188" fill="#45566c">│</text>
-<text x="561" y="188" fill="#73baff">⣛⣛</text>
-<text x="579" y="188" fill="#f19a71">⣒⣒⣒⣒⣒⡲⠶⠶⠮⠭⠭⠭⠭⠭⠭⣭⣭⣛⣛⣛</text>
-<text x="759" y="188" fill="#ca9af4">⣒⣒⣒⣒⣒⡲⠶⠶⠭⠭⠭⠭⠭⠭⠭⠭⠭⠛⠛⠛</text>
-<text x="939" y="188" fill="#64d8ae">⠒</text>
+<text x="561" y="188" fill="#73baff">⣝⣛⣛⣓</text>
+<text x="597" y="188" fill="#f19a71">⣒⣒⣒⣒⣒⠶⠶⠶⠭⠭⠭⠭⠭⠭⢭⣭⣝⣛⣛⣓</text>
+<text x="777" y="188" fill="#ca9af4">⣒⣒⣒⣒⣒⠶⠶⠮⠭⠭⠭⠭⠭⠭⠭⠭⠝⠛⠛</text>
 <text x="957" y="188" fill="#45566c">││</text>
 <text x="1443" y="188" fill="#45566c">│</text>
 <text x="12" y="206" fill="#64d8ae">│</text>
 <text x="21" y="206" fill="#45566c">    50</text>
-<text x="84" y="206" fill="#f18fab">⣕⣭</text>
-<text x="102" y="206" fill="#73baff">⣤⣔⡩</text>
-<text x="129" y="206" fill="#f19a71">⠤⠔⡩</text>
-<text x="156" y="206" fill="#ca9af4">⠤⠊⡡</text>
-<text x="183" y="206" fill="#64d8ae">⠔⠉</text>
-<text x="201" y="206" fill="#45566c">┄┄┄┄┄┄┄┄┄</text>
-<text x="282" y="206" fill="#6dd8e3">⠈⠉⠚⠓⠻⠶⠭⠿</text>
-<text x="354" y="206" fill="#f1ca76">⠷⣯⣵</text>
-<text x="381" y="206" fill="#9ca7ff">⣴⣿⣭</text>
-<text x="408" y="206" fill="#f18fab">⣪⣭</text>
-<text x="426" y="206" fill="#73baff">⡤⢊⣁</text>
-<text x="453" y="206" fill="#f19a71">⠤⢊</text>
+<text x="84" y="206" fill="#9ca7ff">⣵</text>
+<text x="93" y="206" fill="#f18fab">⣭⣪⣥</text>
+<text x="120" y="206" fill="#73baff">⡤⣊⠥</text>
+<text x="147" y="206" fill="#f19a71">⠤⢊</text>
+<text x="165" y="206" fill="#ca9af4">⠤⠊⢁</text>
+<text x="192" y="206" fill="#64d8ae">⠤⠊</text>
+<text x="210" y="206" fill="#45566c">┄┄┄┄┄┄┄┄┄┄</text>
+<text x="300" y="206" fill="#6dd8e3">⠉⠑⠛⠚⠛⠮⠽</text>
+<text x="363" y="206" fill="#f1ca76">⠾⠿⢭</text>
+<text x="390" y="206" fill="#9ca7ff">⣶⣭⣯</text>
+<text x="417" y="206" fill="#f18fab">⣕⡭</text>
+<text x="435" y="206" fill="#73baff">⢤⢔⡩</text>
+<text x="462" y="206" fill="#f19a71">⠤</text>
 <text x="480" y="206" fill="#64d8ae">│</text>
 <text x="489" y="206" fill="#45566c">│    93</text>
-<text x="561" y="206" fill="#64d8ae">⠒⠒⠒⠒⠒⠊⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉</text>
-<text x="714" y="206" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="561" y="206" fill="#64d8ae">⠒⠒⠒⠒⠒⠒⠒⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠁</text>
+<text x="732" y="206" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="957" y="206" fill="#45566c">││   400</text>
 <text x="1038" y="206" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="1443" y="206" fill="#45566c">│</text>
 <text x="12" y="224" fill="#64d8ae">│</text>
-<text x="84" y="224" fill="#f19a71">⠉⠉⠉⠙</text>
-<text x="120" y="224" fill="#ca9af4">⠚⠛⠛</text>
-<text x="147" y="224" fill="#64d8ae">⠒⠊⠉</text>
-<text x="399" y="224" fill="#f19a71">⠉⠉⠉⠉⠛</text>
-<text x="444" y="224" fill="#ca9af4">⠙⠛⠓</text>
+<text x="102" y="224" fill="#f19a71">⠉⠉⠉</text>
+<text x="129" y="224" fill="#ca9af4">⠉⠙⠛⠓</text>
+<text x="165" y="224" fill="#64d8ae">⠊⠉⠁</text>
+<text x="417" y="224" fill="#f19a71">⠈⠉⠉⠉</text>
+<text x="453" y="224" fill="#ca9af4">⠉⠛</text>
 <text x="480" y="224" fill="#64d8ae">│</text>
 <text x="489" y="224" fill="#45566c">│</text>
 <text x="957" y="224" fill="#45566c">││</text>
@@ -215,7 +218,7 @@
 <text x="480" y="350" fill="#64d8ae">│</text>
 <text x="489" y="350" fill="#45566c">│</text>
 <text x="507" y="350" fill="#64d8ae">GPU0 102/186 55%</text>
-<text x="669" y="350" fill="#ca9af4">GPU1 109/186 59%</text>
+<text x="669" y="350" fill="#ca9af4">GPU1 109/186 58%</text>
 <text x="957" y="350" fill="#45566c">││</text>
 <text x="1443" y="350" fill="#45566c">│</text>
 <text x="12" y="368" fill="#64d8ae">│</text>
@@ -229,10 +232,10 @@
 <text x="1218" y="368" fill="#f19a71">GPU2 640.0W</text>
 <text x="1443" y="368" fill="#45566c">│</text>
 <text x="12" y="386" fill="#64d8ae">│</text>
-<text x="30" y="386" fill="#64d8ae">GPU0 47.2%</text>
-<text x="138" y="386" fill="#ca9af4">GPU1 50.5%</text>
-<text x="246" y="386" fill="#f19a71">GPU2 56.2%</text>
-<text x="354" y="386" fill="#73baff">GPU3 63.7%</text>
+<text x="30" y="386" fill="#64d8ae">GPU0 47.4%</text>
+<text x="138" y="386" fill="#ca9af4">GPU1 49.0%</text>
+<text x="246" y="386" fill="#f19a71">GPU2 53.2%</text>
+<text x="354" y="386" fill="#73baff">GPU3 59.6%</text>
 <text x="480" y="386" fill="#64d8ae">│</text>
 <text x="489" y="386" fill="#45566c">│</text>
 <text x="507" y="386" fill="#f18fab">GPU4 130/186 70%</text>
@@ -243,13 +246,13 @@
 <text x="1218" y="386" fill="#9ca7ff">GPU5 700.0W</text>
 <text x="1443" y="386" fill="#45566c">│</text>
 <text x="12" y="404" fill="#64d8ae">│</text>
-<text x="30" y="404" fill="#f18fab">GPU4 71.8%</text>
-<text x="138" y="404" fill="#9ca7ff">GPU5 79.5%</text>
-<text x="246" y="404" fill="#f1ca76">GPU6 85.7%</text>
-<text x="354" y="404" fill="#6dd8e3">GPU7 89.6%</text>
+<text x="30" y="404" fill="#f18fab">GPU4 67.4%</text>
+<text x="138" y="404" fill="#9ca7ff">GPU5 75.4%</text>
+<text x="246" y="404" fill="#f1ca76">GPU6 82.5%</text>
+<text x="354" y="404" fill="#6dd8e3">GPU7 87.9%</text>
 <text x="480" y="404" fill="#64d8ae">│</text>
 <text x="489" y="404" fill="#45566c">│</text>
-<text x="507" y="404" fill="#f1ca76">GPU6 144/186 78%</text>
+<text x="507" y="404" fill="#f1ca76">GPU6 144/186 77%</text>
 <text x="669" y="404" fill="#6dd8e3">GPU7 151/186 81%</text>
 <text x="957" y="404" fill="#45566c">││</text>
 <text x="984" y="404" fill="#f1ca76">GPU6 720.0W</text>
@@ -259,131 +262,128 @@
 <text x="489" y="422" fill="#45566c">└───────────────────────────────────────────────────┘└────────────────────────────────────────────────────┘</text>
 <text x="12" y="440" fill="#45566c">┌─ IB / RoCE bandwidth [logical] 60s devices 1/2 ───┐┌─ Network throughput 60s ──────────────────────────┐┌─ NVLink bandwidth [node] 60s ──────────────────────┐</text>
 <text x="12" y="458" fill="#45566c">│</text>
-<text x="30" y="458" fill="#45566c">Gb/s auto | legend avg</text>
+<text x="30" y="458" fill="#45566c">Gb/s auto | 5s avg</text>
 <text x="273" y="458" fill="#45566c">RX solid / TX dashed</text>
 <text x="480" y="458" fill="#45566c">││</text>
-<text x="507" y="458" fill="#45566c">GB/s auto | legend avg</text>
+<text x="507" y="458" fill="#45566c">GB/s auto | 5s avg</text>
 <text x="750" y="458" fill="#45566c">RX solid / TX dashed</text>
 <text x="957" y="458" fill="#45566c">││</text>
-<text x="984" y="458" fill="#45566c">GB/s auto</text>
+<text x="984" y="458" fill="#45566c">Gb/s auto | 5s avg</text>
 <text x="1236" y="458" fill="#45566c">RX solid / TX dashed</text>
 <text x="1443" y="458" fill="#45566c">│</text>
 <text x="12" y="476" fill="#45566c">│ 300.0</text>
 <text x="84" y="476" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="480" y="476" fill="#45566c">││   0.2</text>
-<text x="561" y="476" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
-<text x="939" y="476" fill="#f1ca76">⢀</text>
-<text x="957" y="476" fill="#45566c">││ 1e+03</text>
-<text x="1038" y="476" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
-<text x="1209" y="476" fill="#f18fab">⣀⣀⣀⣀⡀</text>
-<text x="1254" y="476" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="561" y="476" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="957" y="476" fill="#45566c">││8,000.0</text>
+<text x="1047" y="476" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="1227" y="476" fill="#f18fab">⣀⣀⣀⣀⡀</text>
+<text x="1272" y="476" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="1443" y="476" fill="#45566c">│</text>
 <text x="12" y="494" fill="#45566c">│</text>
-<text x="111" y="494" fill="#6dd8e3">⢀⡀⢀⣒⡥⢤⡭⣥</text>
-<text x="183" y="494" fill="#f1ca76">⣤</text>
-<text x="192" y="494" fill="#6dd8e3">⡭⣧</text>
-<text x="210" y="494" fill="#9ca7ff">⡤</text>
-<text x="219" y="494" fill="#f1ca76">⣽</text>
-<text x="228" y="494" fill="#9ca7ff">⣧</text>
-<text x="237" y="494" fill="#f18fab">⣤⣽⠧</text>
-<text x="264" y="494" fill="#73baff">⣀⠢⠄</text>
-<text x="408" y="494" fill="#6dd8e3">⠤⣂⡠⢿⣥⣤⣿</text>
+<text x="138" y="494" fill="#6dd8e3">⠤⠂⣀⡭⣇⣀⡿⣇</text>
+<text x="210" y="494" fill="#f1ca76">⣠⣿⣅</text>
+<text x="237" y="494" fill="#9ca7ff">⣤⣭⣣</text>
+<text x="264" y="494" fill="#f18fab">⣄⣭⡂</text>
+<text x="300" y="494" fill="#73baff">⡀</text>
+<text x="417" y="494" fill="#6dd8e3">⡀</text>
+<text x="435" y="494" fill="#6dd8e3">⣪⠥⣤⣫</text>
 <text x="480" y="494" fill="#45566c">││</text>
-<text x="867" y="494" fill="#f1ca76">⣀⣀⠤⠤⠒⠒⠉⠉⠁</text>
+<text x="876" y="494" fill="#f1ca76">⢀⣀⡠⠤⠔⠒⠊⠉</text>
 <text x="957" y="494" fill="#45566c">││</text>
-<text x="1173" y="494" fill="#f18fab">⡠⠔⠉⠉⡀</text>
-<text x="1227" y="494" fill="#f18fab">⣀⡀⠈⠉⠑⠤⡀</text>
+<text x="1182" y="494" fill="#f18fab">⣀⠤⠔⠉⠉</text>
+<text x="1236" y="494" fill="#f18fab">⣀⡀</text>
+<text x="1263" y="494" fill="#f18fab">⡈⠉⠢⢄</text>
 <text x="1443" y="494" fill="#45566c">│</text>
 <text x="12" y="512" fill="#45566c">│</text>
-<text x="111" y="512" fill="#6dd8e3">⣡⠎⡡</text>
-<text x="138" y="512" fill="#f1ca76">⢕⠎⡡</text>
-<text x="165" y="512" fill="#9ca7ff">⠮⡣</text>
-<text x="183" y="512" fill="#6dd8e3">⠝⠟⡣⡋⢗</text>
-<text x="228" y="512" fill="#f1ca76">⠭⡑⢭</text>
-<text x="255" y="512" fill="#9ca7ff">⡋</text>
-<text x="264" y="512" fill="#f18fab">⠒⠭⡓</text>
-<text x="291" y="512" fill="#73baff">⠤⡢⠄</text>
-<text x="381" y="512" fill="#6dd8e3">⠤⡣⠔⡫</text>
-<text x="417" y="512" fill="#f1ca76">⠕⠊⣡</text>
-<text x="444" y="512" fill="#9ca7ff">⠔⡩</text>
-<text x="462" y="512" fill="#6dd8e3">⢝</text>
+<text x="111" y="512" fill="#6dd8e3">⡠⡢⠔⢝⠭</text>
+<text x="156" y="512" fill="#f1ca76">⠒⡫</text>
+<text x="174" y="512" fill="#9ca7ff">⡕⢉</text>
+<text x="192" y="512" fill="#6dd8e3">⠭⡛⡫⢝⠝</text>
+<text x="237" y="512" fill="#f1ca76">⠭⢝⠦</text>
+<text x="264" y="512" fill="#9ca7ff">⢌⠦⡬</text>
+<text x="291" y="512" fill="#f18fab">⢍⠮⣅</text>
+<text x="327" y="512" fill="#73baff">⡀</text>
+<text x="390" y="512" fill="#6dd8e3">⡀⢀⡭⢎⠭</text>
+<text x="435" y="512" fill="#f1ca76">⡲⢍</text>
+<text x="453" y="512" fill="#9ca7ff">⠤⢞</text>
 <text x="480" y="512" fill="#45566c">││</text>
-<text x="786" y="512" fill="#f1ca76">⣀⡠⠤⠤⠒⠒⠊⠉⠉</text>
+<text x="795" y="512" fill="#f1ca76">⣀⣀⠤⠤⠔⠒⠒⠉⠉⠁</text>
 <text x="957" y="512" fill="#45566c">││</text>
-<text x="1164" y="512" fill="#f18fab">⠈⡠⠄</text>
-<text x="1200" y="512" fill="#f18fab">⠉</text>
-<text x="1254" y="512" fill="#f18fab">⠉⠁</text>
-<text x="1281" y="512" fill="#f18fab">⢌⠑⢄</text>
+<text x="1173" y="512" fill="#f18fab">⠉⣀⠄</text>
+<text x="1209" y="512" fill="#f18fab">⠉⠁</text>
+<text x="1263" y="512" fill="#f18fab">⠈⠁</text>
+<text x="1290" y="512" fill="#f18fab">⢄⡉⠢⢄</text>
 <text x="1443" y="512" fill="#45566c">│</text>
 <text x="12" y="530" fill="#45566c">│</text>
-<text x="84" y="530" fill="#6dd8e3">⣪⠕⠉</text>
-<text x="111" y="530" fill="#f1ca76">⣡⠏</text>
-<text x="129" y="530" fill="#9ca7ff">⡠⠵⠋</text>
-<text x="156" y="530" fill="#f18fab">⡠⠯</text>
-<text x="174" y="530" fill="#73baff">⡢⠔⠉</text>
-<text x="210" y="530" fill="#6dd8e3">⠈⠑⠥⡈⢦</text>
-<text x="255" y="530" fill="#f1ca76">⡉</text>
-<text x="264" y="530" fill="#9ca7ff">⠑⠭⡊</text>
-<text x="291" y="530" fill="#f18fab">⠢⡉⠗</text>
-<text x="318" y="530" fill="#73baff">⠤⡢⠄</text>
-<text x="354" y="530" fill="#6dd8e3">⠤⡢⠔⠝</text>
-<text x="390" y="530" fill="#f1ca76">⡡⠊</text>
-<text x="408" y="530" fill="#9ca7ff">⡪⡕⠉</text>
-<text x="435" y="530" fill="#f18fab">⣡⠎</text>
-<text x="453" y="530" fill="#73baff">⡠⠕</text>
+<text x="84" y="530" fill="#6dd8e3">⡠⢄⠤⠞</text>
+<text x="120" y="530" fill="#f1ca76">⡡⠎⢕</text>
+<text x="147" y="530" fill="#9ca7ff">⡥⠊</text>
+<text x="165" y="530" fill="#f18fab">⡩⡎⢁</text>
+<text x="192" y="530" fill="#73baff">⠭⠊</text>
+<text x="228" y="530" fill="#6dd8e3">⠉⠢⢕⠕</text>
+<text x="264" y="530" fill="#f1ca76">⢄⠫⠦</text>
+<text x="291" y="530" fill="#9ca7ff">⢄⠵⣄</text>
+<text x="318" y="530" fill="#73baff">⠉</text>
+<text x="327" y="530" fill="#f18fab">⢮</text>
+<text x="336" y="530" fill="#73baff">⢅</text>
+<text x="363" y="530" fill="#6dd8e3">⡀⢀⢭⠎⢁</text>
+<text x="408" y="530" fill="#f1ca76">⡴⢅</text>
+<text x="426" y="530" fill="#9ca7ff">⠤⠞⢁</text>
+<text x="453" y="530" fill="#f18fab">⠔⢕</text>
 <text x="480" y="530" fill="#45566c">││</text>
-<text x="696" y="530" fill="#f1ca76">⢀⣀⡠⠤⠤⠔⠒⠊⠉⠉</text>
+<text x="714" y="530" fill="#f1ca76">⣀⣀⠤⠤⠤⠒⠒⠉⠉</text>
 <text x="957" y="530" fill="#45566c">││</text>
-<text x="1128" y="530" fill="#f18fab">⡠⠄</text>
-<text x="1164" y="530" fill="#f18fab">⠈</text>
-<text x="1290" y="530" fill="#f18fab">⠁</text>
-<text x="1308" y="530" fill="#f18fab">⠉⠢⡀</text>
+<text x="1173" y="530" fill="#f18fab">⠁</text>
+<text x="1317" y="530" fill="#f18fab">⢄⠉⢆</text>
 <text x="1443" y="530" fill="#45566c">│</text>
 <text x="12" y="548" fill="#45566c">│</text>
-<text x="84" y="548" fill="#f1ca76">⣥⡔⡩</text>
-<text x="111" y="548" fill="#9ca7ff">⡵⡋</text>
-<text x="129" y="548" fill="#f18fab">⡠⠴⡫</text>
-<text x="156" y="548" fill="#73baff">⠔⠉</text>
-<text x="237" y="548" fill="#6dd8e3">⠈⠑⠭⡑⠭⡉</text>
-<text x="291" y="548" fill="#9ca7ff">⠑</text>
-<text x="300" y="548" fill="#f1ca76">⣭</text>
-<text x="309" y="548" fill="#6dd8e3">⡓</text>
-<text x="318" y="548" fill="#f18fab">⠤</text>
-<text x="327" y="548" fill="#6dd8e3">⣽⣕⢔⣽</text>
-<text x="363" y="548" fill="#f1ca76">⡥⠔⣝</text>
-<text x="390" y="548" fill="#9ca7ff">⡕⠉</text>
-<text x="408" y="548" fill="#f18fab">⡩⠔⡩</text>
-<text x="435" y="548" fill="#73baff">⠕⠉</text>
+<text x="84" y="548" fill="#6dd8e3">⣾⣅</text>
+<text x="102" y="548" fill="#f1ca76">⠤⣞</text>
+<text x="120" y="548" fill="#9ca7ff">⡥⠊⣉</text>
+<text x="147" y="548" fill="#f18fab">⠤⢊</text>
+<text x="165" y="548" fill="#73baff">⠭⠊⠁</text>
+<text x="255" y="548" fill="#6dd8e3">⠉⠢⡫⠦</text>
+<text x="291" y="548" fill="#f1ca76">⢄</text>
+<text x="300" y="548" fill="#6dd8e3">⣫⡦</text>
+<text x="318" y="548" fill="#9ca7ff">⡉</text>
+<text x="327" y="548" fill="#6dd8e3">⣦⣅⢑⣭⡎⢁</text>
+<text x="381" y="548" fill="#f1ca76">⣥⣎⠥</text>
+<text x="408" y="548" fill="#9ca7ff">⣮⣃</text>
+<text x="426" y="548" fill="#f18fab">⠤⢞⠥</text>
+<text x="453" y="548" fill="#73baff">⠊⠁</text>
 <text x="480" y="548" fill="#45566c">││</text>
-<text x="624" y="548" fill="#f1ca76">⣀⣀⠤⠤⠔⠒⠊⠉⠁</text>
+<text x="633" y="548" fill="#f1ca76">⢀⣀⡠⠤⠤⠒⠊⠉⠉</text>
 <text x="957" y="548" fill="#45566c">││</text>
-<text x="1101" y="548" fill="#f18fab">⡠⠔⢉⠄</text>
-<text x="1308" y="548" fill="#f18fab">⠉⠂⠈⠑⠤⡀</text>
+<text x="1119" y="548" fill="#f18fab">⢀⠤⠊</text>
+<text x="1326" y="548" fill="#f18fab">⠁</text>
+<text x="1344" y="548" fill="#f18fab">⢍⠢⢄</text>
 <text x="1443" y="548" fill="#45566c">│</text>
 <text x="12" y="566" fill="#45566c">│</text>
-<text x="84" y="566" fill="#9ca7ff">⠿⠭</text>
-<text x="102" y="566" fill="#f18fab">⠶⠯⠭</text>
-<text x="129" y="566" fill="#73baff">⠒⠉</text>
-<text x="264" y="566" fill="#6dd8e3">⠈⠒⠪⠭⠿⠮⠶⠯⠽</text>
-<text x="345" y="566" fill="#f1ca76">⠾⠭</text>
-<text x="363" y="566" fill="#9ca7ff">⠷⠮⠽</text>
-<text x="390" y="566" fill="#f18fab">⠯⠭</text>
-<text x="408" y="566" fill="#73baff">⠒⠊</text>
+<text x="84" y="566" fill="#f1ca76">⠿⠷</text>
+<text x="102" y="566" fill="#9ca7ff">⠾⠷</text>
+<text x="120" y="566" fill="#f18fab">⠮⠝⠓</text>
+<text x="147" y="566" fill="#73baff">⠊⠁</text>
+<text x="273" y="566" fill="#6dd8e3">⠈⠑⠒⠫⠵⠮⠷⠶⠿</text>
+<text x="354" y="566" fill="#f1ca76">⠷⠯⠷</text>
+<text x="381" y="566" fill="#9ca7ff">⠶⠷</text>
+<text x="399" y="566" fill="#f18fab">⠶⠭⠓</text>
+<text x="426" y="566" fill="#73baff">⠊⠁</text>
 <text x="480" y="566" fill="#45566c">││</text>
-<text x="561" y="566" fill="#f1ca76">⠤⠤⠒⠒⠉⠉⠉</text>
+<text x="561" y="566" fill="#f1ca76">⣀⠤⠤⠔⠒⠊⠉⠉⠁</text>
 <text x="957" y="566" fill="#45566c">││</text>
-<text x="1074" y="566" fill="#f18fab">⢀⠤⢊⠄</text>
-<text x="1119" y="566" fill="#f18fab">⠁</text>
-<text x="1335" y="566" fill="#f18fab">⠉⠂⠈⠢⢄⣀</text>
+<text x="1092" y="566" fill="#f18fab">⣀⠤⠊⠁⠊⠁</text>
+<text x="1353" y="566" fill="#f18fab">⠁</text>
+<text x="1371" y="566" fill="#f18fab">⡉⠢⣀⡀</text>
 <text x="1443" y="566" fill="#45566c">│</text>
 <text x="12" y="584" fill="#45566c">│ 150.0</text>
 <text x="84" y="584" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="480" y="584" fill="#45566c">││</text>
 <text x="957" y="584" fill="#45566c">││</text>
-<text x="1038" y="584" fill="#f18fab">⣒⡒⠉⡩⠅</text>
-<text x="1092" y="584" fill="#f18fab">⠁</text>
-<text x="1362" y="584" fill="#f18fab">⠉⠂</text>
-<text x="1389" y="584" fill="#f18fab">⣉⡑⠒⣒⡊</text>
+<text x="1047" y="584" fill="#f18fab">⣉⡑⠊⣉⡉</text>
+<text x="1101" y="584" fill="#f18fab">⠔⠁</text>
+<text x="1371" y="584" fill="#f18fab">⠈⠁</text>
+<text x="1398" y="584" fill="#f18fab">⢌⡉⠉⣒</text>
 <text x="1443" y="584" fill="#45566c">│</text>
 <text x="12" y="602" fill="#45566c">│</text>
 <text x="480" y="602" fill="#45566c">││</text>
@@ -392,8 +392,8 @@
 <text x="12" y="620" fill="#45566c">│</text>
 <text x="480" y="620" fill="#45566c">││   0.1</text>
 <text x="561" y="620" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
-<text x="957" y="620" fill="#45566c">││   500</text>
-<text x="1038" y="620" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="957" y="620" fill="#45566c">││4,000.0</text>
+<text x="1047" y="620" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="1443" y="620" fill="#45566c">│</text>
 <text x="12" y="638" fill="#45566c">│</text>
 <text x="480" y="638" fill="#45566c">││</text>
@@ -420,39 +420,39 @@
 <text x="957" y="710" fill="#45566c">││</text>
 <text x="1443" y="710" fill="#45566c">│</text>
 <text x="12" y="728" fill="#45566c">│</text>
-<text x="30" y="728" fill="#73baff">mlx5_0:1 RX 201.0 TX 216.0</text>
+<text x="30" y="728" fill="#73baff">mlx5_0:1 RX 203.3 TX 218.3</text>
 <text x="480" y="728" fill="#45566c">││</text>
 <text x="957" y="728" fill="#45566c">││</text>
 <text x="1443" y="728" fill="#45566c">│</text>
 <text x="12" y="746" fill="#45566c">│</text>
-<text x="30" y="746" fill="#f18fab">mlx5_1:1 RX 204.9 TX 219.9</text>
+<text x="30" y="746" fill="#f18fab">mlx5_1:1 RX 227.4 TX 242.4</text>
 <text x="480" y="746" fill="#45566c">││   0.0</text>
 <text x="561" y="746" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
-<text x="957" y="746" fill="#45566c">││     0</text>
-<text x="1038" y="746" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="957" y="746" fill="#45566c">││    0.0</text>
+<text x="1047" y="746" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="1443" y="746" fill="#45566c">│</text>
 <text x="12" y="764" fill="#45566c">│</text>
-<text x="30" y="764" fill="#9ca7ff">mlx5_2:1 RX 210.0 TX 225.0</text>
+<text x="30" y="764" fill="#9ca7ff">mlx5_2:1 RX 247.2 TX 262.2</text>
 <text x="480" y="764" fill="#45566c">││</text>
 <text x="561" y="764" fill="#45566c">-60s</text>
 <text x="723" y="764" fill="#45566c">-30s</text>
 <text x="921" y="764" fill="#45566c">now</text>
 <text x="957" y="764" fill="#45566c">││</text>
-<text x="1038" y="764" fill="#45566c">-60s</text>
+<text x="1047" y="764" fill="#45566c">-60s</text>
 <text x="1209" y="764" fill="#45566c">-30s</text>
 <text x="1407" y="764" fill="#45566c">now</text>
 <text x="1443" y="764" fill="#45566c">│</text>
 <text x="12" y="782" fill="#45566c">│</text>
-<text x="30" y="782" fill="#f1ca76">mlx5_3:1 RX 215.2 TX 230.2</text>
+<text x="30" y="782" fill="#f1ca76">mlx5_3:1 RX 257.9 TX 272.9</text>
 <text x="480" y="782" fill="#45566c">││</text>
 <text x="957" y="782" fill="#45566c">││</text>
 <text x="1443" y="782" fill="#45566c">│</text>
 <text x="12" y="800" fill="#45566c">│</text>
-<text x="30" y="800" fill="#6dd8e3">mlx5_4:1 RX 219.1 TX 234.1</text>
+<text x="30" y="800" fill="#6dd8e3">mlx5_4:1 RX 256.9 TX 271.9</text>
 <text x="480" y="800" fill="#45566c">││</text>
 <text x="507" y="800" fill="#f1ca76">eth-example RX 0.2 TX 0.2</text>
 <text x="957" y="800" fill="#45566c">││</text>
-<text x="984" y="800" fill="#f18fab">Node 8/8 GPUs RX 615.4 TX 572.3</text>
+<text x="984" y="800" fill="#f18fab">Node 8/8 GPUs RX 4,884.1 TX 4,542.2</text>
 <text x="1443" y="800" fill="#45566c">│</text>
 <text x="12" y="818" fill="#45566c">└───────────────────────────────────────────────────┘└───────────────────────────────────────────────────┘└────────────────────────────────────────────────────┘</text>
 <text x="12" y="836" fill="#45566c"> Tab focus  Enter expand  PgUp/Dn pages  [] devices  +/- zoom  p RDMA  b NVLink</text>

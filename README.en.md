@@ -36,7 +36,8 @@ unsupported metrics remain unavailable; xmon does not install or start them.
 
 Default panels are **GPU utilization, GPU memory, GPU power, IB/RoCE bandwidth, OS network, and NVLink**.
 They are time plots with shared numeric scales, axes and colored per-device
-legends showing current values. GPU utilization always uses 0–100%.
+legends showing the last point of a five-second rolling average. GPU utilization always uses 0–100%.
+Xid, ECC, and NVLink errors are shown as integer counts.
 VRAM uses capacity in GiB. RX is solid and TX dashed; bandwidth is Gb/s.
 
 ![Synthetic eight-GPU dashboard](docs/previews/default-160x48.svg)
@@ -50,7 +51,7 @@ synthetic data. Try the same data without GPU hardware:
 
 Every panel can be independently shown or hidden by pressing its key again:
 
-The default OS network chart prioritizes active physical ports and shows RX/TX in GB/s. Smaller terminals also offer an Ethernet/OS window-average summary. The `Ethernet/OS` footer uses Linux netdev counters for all active physical Ethernet ports, including RoCE-capable ports. IB/RoCE shows the RDMA or physical port counters separately. Press `n` to toggle the per-interface network chart.
+The default OS network chart prioritizes active physical ports and shows RX/TX in GB/s. Smaller terminals also offer an Ethernet/OS summary. The chart and summary use the same five-second rolling average. The `Ethernet/OS` footer uses Linux netdev counters for all active physical Ethernet ports, including RoCE-capable ports. IB/RoCE shows the RDMA or physical port counters separately. Press `n` to toggle the per-interface network chart.
 
 | Key | Panel | Default |
 | --- | --- | --- |
@@ -154,8 +155,8 @@ does not implicitly activate profiling. xmon never starts an engine or workload.
 Disabled, warmup, unsupported and stale data remain missing; GPU busy is never
 used as a substitute for Tensor activity.
 
-NVLink defaults to node totals; `b` switches to per-GPU RX/TX. Units are decimal
-GB/s, RX solid and TX dashed. Sum TX and sum RX separately, never add them as
+NVLink defaults to node totals; `b` switches to per-GPU RX/TX. Charts and text summaries use Gb/s (gigabits per second). Axis ticks and legends use decimal notation, such as 50,000.0.
+RX uses a solid line and TX uses a dashed line. Sum TX and sum RX separately, never add them as
 one total: a transfer is counted at both sending and receiving GPUs.
 Per-GPU and node metrics are recorded and available in offline exports
 (node totals use group gpu-node). The expected GPU set persists for the run.
@@ -170,6 +171,6 @@ is fabricated.
 
 On wide terminals the three GPU charts sit above IB/RoCE, OS network, and NVLink. Additional panels share the third lower-row position through pagination. At 80×24, the first page shows GPU utilization and both network charts. Tab/Enter expands a panel. Compact VRAM legends use whole GiB and expanded legends use one decimal.
 
-IB/RoCE axes, legends, and plain summaries show Gb/s to one decimal place. Legends and summaries average valid RX and TX samples separately over the visible window, 60 seconds by default. Missing samples are skipped and `-` indicates no valid samples. Curves use the original samples, and recordings and exports retain full precision.
+IB/RoCE curves show separate five-second rolling averages for RX and TX in Gb/s. Legends and plain summaries show the final point of each curve to one decimal place. Zoom changes the visible time span. Missing samples leave a gap and show `-` in the legend. Averaging starts fresh after a gap. Recordings and exports use the original samples.
 
 [低流量预览 / Low-traffic preview](docs/previews/low-bandwidth.svg)

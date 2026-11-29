@@ -4,6 +4,7 @@ import re
 from .dcgm import nvlink_totals
 
 DEFAULT_WINDOW, MIN_WINDOW, HISTORY_SECONDS = 60, 10, 600
+TREND_AVERAGE_SECONDS = 5
 
 PANELS = {
     "gpu": ("GPU utilization", "%", 100),
@@ -13,7 +14,7 @@ PANELS = {
     "temperature": ("GPU temperature", "C", None),
     "clock": ("GPU SM clock", "MHz", None),
     "tensor": ("Tensor activity", "%", 100),
-    "nvlink": ("NVLink bandwidth", "GB/s", None),
+    "nvlink": ("NVLink bandwidth", "Gb/s", None),
     "cpu": ("CPU utilization", "%", 100),
     "memory": ("System memory", "GiB", None),
     "network": ("Network throughput", "GB/s", None),
@@ -39,6 +40,33 @@ GPU_VIEWS = {
                ("ecc_uncorrected_aggregate", "GPU aggregate ECC DBE")),
 }
 _GPU_VIEW_FIELDS = {field for views in GPU_VIEWS.values() for field, _ in views}
+
+
+_COUNT_VIEWS = {"errors", "nvlink-errors", *(field for field, _ in GPU_VIEWS["errors"])}
+
+
+def is_count_view(panel, nvlink_mode="node"):
+    return panel in _COUNT_VIEWS or (panel == "nvlink" and nvlink_mode == "errors")
+
+
+def _rolling_points(values, start, end):
+    recent = deque()
+    total = 0.0
+    for at, value in values:
+        if at <= start - TREND_AVERAGE_SECONDS:
+            continue
+        if at > end:
+            break
+        if value is None:
+            recent.clear()
+            total = 0.0
+        else:
+            while recent and recent[0][0] <= at - TREND_AVERAGE_SECONDS:
+                total -= recent.popleft()[1]
+            total = (total if recent else 0.0) + value
+            recent.append((at, value))
+        if at >= start:
+            yield at, total / len(recent) if recent else None
 
 
 class History:
@@ -76,7 +104,7 @@ class History:
             panel, divisor, capacity = None, 1, None
             label, direction = entity, ""
             if group == "gpu-node":
-                panel, divisor, direction = "nvlink-node", 1e9, name[-2:].upper()
+                panel, divisor, direction = "nvlink-node", 1e9/8, name[-2:].upper()
                 label = row["source"]
             elif group == "gpu":
                 match = re.search(r"\bGPU(\d+)\b", row.get("source", ""))
@@ -90,7 +118,7 @@ class History:
                 elif name == "tensor_active":
                     panel = "tensor"
                 elif name in ("nvlink_tx", "nvlink_rx"):
-                    panel, divisor, direction = "nvlink-gpu", 1e9, name[-2:].upper()
+                    panel, divisor, direction = "nvlink-gpu", 1e9/8, name[-2:].upper()
                 elif name == "xid_errors":
                     panel = "errors"
                 elif name in _GPU_VIEW_FIELDS:
@@ -105,7 +133,7 @@ class History:
                 if match:
                     label = " ".join(match.groups())
                 if name in ("nvlink_rx", "nvlink_tx"):
-                    panel, divisor, direction = "nvlink-link", 1e9, name[-2:].upper()
+                    panel, divisor, direction = "nvlink-link", 1e9/8, name[-2:].upper()
                 elif name == "rx_errors":
                     panel = "nvlink-errors"
             elif group == "cpu" and entity == "total" and name == "busy_pct":
@@ -132,7 +160,7 @@ class History:
             found.add((panel, key))
             series = self.data[panel].setdefault(key, deque(maxlen=2048))
             value = row["value"]
-            series.append((at, value / divisor if value is not None else None))
+            series.append((at, value / divisor if divisor != 1 and value is not None else value))
             self.colors.setdefault(entity, (1, 2, 3, 4, 5, 6, 7, 9)[len(self.colors) % 8])
             self.meta[panel][key] = dict(entity=entity, label=label, direction=direction,
                 capacity=capacity/divisor if capacity is not None else None,
@@ -161,6 +189,8 @@ class History:
         end = self.end if end is None else end
         if end is None:
             return []
+        start = end - window
+        averaged = not is_count_view(key)
         result = []
         for identity, values in self.data.get(key, {}).items():
             entity = identity[0]
@@ -168,7 +198,10 @@ class History:
                 continue
             if key == "rdma-physical" and entity in self.management_netdevs:
                 continue
-            points = [(at, value) for at, value in values if end-window <= at <= end]
+            if averaged:
+                points = list(_rolling_points(values, start, end))
+            else:
+                points = [(at, value) for at, value in values if start <= at <= end]
             result.append(dict(self.meta[key][identity], points=points))
         if key == "rdma-logical":
             # Defer slower and inactive ports without discarding their history.
