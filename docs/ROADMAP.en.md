@@ -5,7 +5,7 @@
 ## Implemented
 
 - Standalone Python collection: system, basic NVML GPU, IB/RoCE and PFC.
-- GPU/VRAM/power/RDMA/OS network default plots; fourteen independent panel toggles, zoom, paging,
+- GPU/VRAM/power/RDMA/Tensor/NVLink default plots; fourteen independent panel toggles, zoom, paging,
   freeze and single-panel expansion.
 - Read-only interval CPU/RSS process view, sorting and PID reuse handling.
 - JSONL/gzip recording/replay, offline HTML and NMONVisualizer JSON export.

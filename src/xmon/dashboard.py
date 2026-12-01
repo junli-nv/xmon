@@ -3,7 +3,8 @@ from collections import defaultdict
 from .canvas import Canvas
 from .charts import chart, legend
 from .history import (DETAIL_SPECS, DEFAULT, DEFAULT_WINDOW, METRIC_VIEWS, HISTORY_SECONDS, KEYS,
-                      MIN_WINDOW, PANELS, TREND_AVERAGE_SECONDS, History, is_count_view, layout)
+                      MIN_WINDOW, PANELS, TREND_AVERAGE_SECONDS, History, is_count_view, layout,
+                      page_capacity, panel_groups)
 from .processes import process_panel
 
 
@@ -13,6 +14,7 @@ class Dashboard:
         self.history = History()
         self.sample = None
         self.page, self.focus, self.expanded = 0, "gpu", None
+        self._assigned_pages = None
         self.device_page = defaultdict(int)
         self.metric_views = {}
         self.window, self.scope = window, "logical"
@@ -53,37 +55,60 @@ class Dashboard:
         return line
 
     def panels(self):
-        return layout(self.enabled, self.width, self._chart_height(), self.page, self.expanded)
+        return layout(self.enabled, self.width, self._chart_height(), self.page, self.expanded,
+                      assigned=self._assigned_pages)
+
+    def _groups(self):
+        return panel_groups(self.enabled, self.width, self._chart_height(), self._assigned_pages)
 
     def reveal(self):
         self.expanded = None
-        _, pages, _ = self.panels()
-        for page in range(pages):
-            visible, _, _ = layout(self.enabled, self.width, self._chart_height(), page)
-            if self.focus in [panel for panel, _ in visible]:
+        for page, group in enumerate(self._groups()):
+            if self.focus in group:
                 self.page = page
                 break
+
+    def _toggle_panel(self, panel):
+        if self.expanded:
+            self.reveal()
+        groups = self._groups()
+        self._assigned_pages = groups
+        self.page %= len(groups)
+        if panel in self.enabled:
+            self.enabled.remove(panel)
+            index = next(i for i, group in enumerate(groups) if panel in group)
+            groups[index].remove(panel)
+            if not groups[index] and len(groups) > 1:
+                del groups[index]
+                self.page = min(self.page - int(index < self.page), len(groups) - 1)
+            if self.focus == panel:
+                self.focus = next(iter(groups[self.page]), None)
+            return
+
+        self.enabled.add(panel)
+        height = self._chart_height()
+        if len(groups[self.page]) >= page_capacity(self.width, height, first=self.page == 0):
+            self.page += 1
+            if self.page >= len(groups) or len(groups[self.page]) >= page_capacity(self.width, height):
+                groups.insert(self.page, [])
+        groups[self.page].append(panel)
+        self.focus = panel
+        self.reveal()
 
     def key(self, key):
         if key == "q":
             return False
         if key in KEYS:
-            panel = KEYS[key]
-            if panel in self.enabled:
-                self.enabled.remove(panel)
-                if self.focus == panel:
-                    self.focus = next((p for p in PANELS if p in self.enabled), None)
-            else:
-                self.enabled.add(panel)
-                self.focus = panel
-            self.reveal()
+            self._toggle_panel(KEYS[key])
         elif key == "a":
             self.enabled, self.focus, self.page, self.expanded = set(DEFAULT), "gpu", 0, None
+            self._assigned_pages = None
             self.metric_views.clear()
             self.device_page.clear()
             self.nvlink_mode = "node"
         elif key in ("TAB", "SHIFT_TAB"):
-            visible = [p for p in PANELS if p in self.enabled] if self.expanded else [p for p, _ in self.panels()[0]]
+            visible = ([panel for group in self._groups() for panel in group] if self.expanded
+                       else [panel for panel, _ in self.panels()[0]])
             if visible:
                 step = 1 if key == "TAB" else -1
                 self.focus = visible[(visible.index(self.focus)+step) % len(visible)] if self.focus in visible else visible[0 if step == 1 else -1]
@@ -127,7 +152,10 @@ class Dashboard:
         return True
 
     def frame(self, width=120, height=40):
+        resized = (width, height) != (self.width, self.height)
         self.width, self.height = width, height
+        if resized and self._assigned_pages is not None and self.expanded is None:
+            self.reveal()
         canvas = Canvas(width, height)
         sample = self.sample or {}
         stamp = sample.get("timestamp", "waiting")

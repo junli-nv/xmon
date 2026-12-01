@@ -34,7 +34,7 @@ unsupported metrics remain unavailable; xmon does not install or start them.
 
 ## Dashboard
 
-Default panels are **GPU utilization, GPU memory, GPU power, IB/RoCE bandwidth, OS network, and NVLink**.
+Default panels are **GPU utilization, GPU memory, GPU power, IB/RoCE bandwidth, Tensor activity, and NVLink**.
 They are time plots with shared numeric scales, axes and colored per-device
 legends showing the last point of a five-second rolling average. GPU utilization always uses 0–100%.
 Xid, ECC, and NVLink errors are shown as integer counts.
@@ -51,7 +51,7 @@ synthetic data. Try the same data without GPU hardware:
 
 Every panel can be independently shown or hidden by pressing its key again:
 
-The default OS network chart prioritizes active physical ports and shows RX/TX in GB/s. Smaller terminals also offer an Ethernet/OS summary. The chart and summary use the same five-second rolling average. The `Ethernet/OS` footer uses Linux netdev counters for all active physical Ethernet ports, including RoCE-capable ports. IB/RoCE shows the RDMA or physical port counters separately. Press `n` to toggle the per-interface network chart.
+The OS network chart prioritizes active physical ports and shows RX/TX in GB/s. When the chart is enabled, smaller terminals also offer an Ethernet/OS summary. The chart and summary use the same five-second rolling average. The `Ethernet/OS` footer uses Linux netdev counters for all active physical Ethernet ports, including RoCE-capable ports. IB/RoCE shows the RDMA or physical port counters separately. Press `n` to toggle the per-interface network chart.
 
 All charts derive device capacity from panel space and legend length, without fixed device-count or four-row legend caps. Devices paginate only when they do not fit. Focus a panel with Tab, use `[` / `]` for device pages, or Enter to expand. The dashboard retains at most six chart panels per page.
 
@@ -63,20 +63,23 @@ All charts derive device capacity from panel space and legend length, without fi
 | w | GPU power (W) | On |
 | h | GPU temperature (C) | Off |
 | f | GPU SM clock (MHz) | Off |
-| e | Tensor activity | Off |
+| e | Tensor activity | On |
 | l | NVLink bandwidth | On |
 | c | CPU utilization | Off |
 | m | System memory | Off |
-| n | OS network | On |
+| n | OS network | Off |
 | d | Disk I/O | Off |
 | t | Process table | Off |
 | j | GPU Xid / ECC errors | Off |
 
 Use `Tab` to focus a GPU panel and `s` to cycle through its metrics. For NVLink, `b` cycles node, GPU, per-link throughput and per-link RX errors. Each panel shows its shortcuts along its bottom border, including `s metric` for Tensor, `b view` for NVLink, and `p scope` for IB/RoCE. `[ ] devices` appears when the chart has multiple device pages. To record link details while viewing other panels, use `--nvlink-details --save run.jsonl.gz`.
 
+Opening a panel uses a free slot on the current page. If that page is full,
+the dashboard advances to the next page. Hiding a panel leaves other pages intact.
+
 Tab selects a panel; Enter expands/restores it. PgUp/PgDn changes dashboard
-page when all enabled panels do not fit. At 80x24, GPU utilization and RDMA
-have priority on page one; GPU memory remains enabled on the next page.
+page when all enabled panels do not fit. At 80x24, GPU utilization, IB/RoCE and Tensor activity
+appear on page one; GPU memory remains enabled on the next page.
 120x40 or larger is recommended. `[` / `]` pages devices within the focused
 chart. The logical IB/RoCE view shows active ports first, ordered by reported link speed. Page capacity depends on chart dimensions and legend length. Use `[` / `]` to see additional ports.
 The shared trend window starts at 60 seconds. Press `-` to see more history or `+` to zoom in.
@@ -175,7 +178,7 @@ is fabricated.
 [Node preview](docs/previews/nvlink.svg) ·
 [Per-GPU preview](docs/previews/nvlink-gpu.svg)
 
-On wide terminals the three GPU charts sit above IB/RoCE, OS network, and NVLink. Use `PgDn` and `PgUp` to view additional panels. Each page holds up to six charts, and each chart appears on only one page. At 80×24, the first page shows GPU utilization and both network charts. Tab/Enter expands a panel. Compact VRAM legends use whole GiB and expanded legends use one decimal.
+On wide terminals the three GPU charts sit above IB/RoCE, Tensor activity, and NVLink. Use `PgDn` and `PgUp` to view additional panels. Each page holds up to six charts, and each chart appears on only one page. At 80×24, the first page shows GPU utilization, IB/RoCE and Tensor activity. Tab/Enter expands a panel. Compact VRAM legends use whole GiB and expanded legends use one decimal.
 
 IB/RoCE curves show separate five-second rolling averages for RX and TX in Gb/s. Legends and plain summaries show the final point of each curve to one decimal place. Zoom changes the visible time span. Missing samples leave a gap and show `-` in the legend. Averaging starts fresh after a gap. Recordings and exports use the original samples.
 

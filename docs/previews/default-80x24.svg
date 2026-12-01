@@ -3,18 +3,16 @@
 <g font-family="DejaVu Sans Mono,monospace" font-size="15" xml:space="preserve">
 <text x="12" y="26" fill="#64d8ae"> xmon  SYNTHETIC-eight-GPU-host  |  2026-01-01T00:01:29.000+00:00  |  LIVE / RE</text>
 <text x="21" y="44" fill="#64d8ae">g:GPU v:VRAM i:RDMA </text>
-<text x="201" y="44" fill="#45566c">c:CPU m:RAM </text>
-<text x="309" y="44" fill="#64d8ae">n:NET </text>
-<text x="363" y="44" fill="#45566c">d:DISK t:TOP </text>
+<text x="201" y="44" fill="#45566c">c:CPU m:RAM n:NET d:DISK t:TOP </text>
 <text x="480" y="44" fill="#64d8ae">w:W </text>
-<text x="516" y="44" fill="#45566c">h:TEMP f:CLK e:TEN </text>
-<text x="687" y="44" fill="#64d8ae">l:NVL</text>
+<text x="516" y="44" fill="#45566c">h:TEMP f:CLK </text>
+<text x="633" y="44" fill="#64d8ae">e:TEN l:NVL</text>
 <text x="12" y="62" fill="#64d8ae">┌─ GPU utilization 60s devices 1/2 ────────────────────────────────────────────┐</text>
 <text x="12" y="80" fill="#64d8ae">│</text>
 <text x="30" y="80" fill="#45566c">% | 5s avg</text>
 <text x="723" y="80" fill="#64d8ae">│</text>
 <text x="12" y="98" fill="#64d8ae">│</text>
-<text x="21" y="98" fill="#45566c">   100</text>
+<text x="21" y="98" fill="#45566c"> 100.0</text>
 <text x="84" y="98" fill="#45566c">┄┄┄┄┄┄┄┄</text>
 <text x="156" y="98" fill="#9ca7ff">⣀⣀⣀⣀⢤⣤⣤⣤⣤⣤⣤⣴⣶⡶⠶⠶⠶⢶⣶⣶⣦⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤</text>
 <text x="435" y="98" fill="#f18fab">⣤⣤</text>
@@ -26,7 +24,7 @@
 <text x="678" y="98" fill="#9ca7ff">⣀⣀⣀⣀</text>
 <text x="723" y="98" fill="#64d8ae">│</text>
 <text x="12" y="116" fill="#64d8ae">│</text>
-<text x="21" y="116" fill="#45566c">    50</text>
+<text x="21" y="116" fill="#45566c">  50.0</text>
 <text x="84" y="116" fill="#9ca7ff">⠛⠒⠛⠿⠿⠿⠿⠿</text>
 <text x="156" y="116" fill="#f18fab">⠿⠿⠿⠿⠿</text>
 <text x="201" y="116" fill="#73baff">⠿⠿⠿</text>
@@ -38,7 +36,7 @@
 <text x="678" y="116" fill="#f18fab">⠿⠿⠿⠿</text>
 <text x="723" y="116" fill="#64d8ae">│</text>
 <text x="12" y="134" fill="#64d8ae">│</text>
-<text x="21" y="134" fill="#45566c">     0</text>
+<text x="21" y="134" fill="#45566c">   0.0</text>
 <text x="84" y="134" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="723" y="134" fill="#64d8ae">│</text>
 <text x="12" y="152" fill="#64d8ae">│</text>
@@ -56,36 +54,46 @@
 <text x="462" y="188" fill="#f18fab">GPU4 67.4%</text>
 <text x="570" y="188" fill="#9ca7ff">GPU5 75.4%</text>
 <text x="723" y="188" fill="#64d8ae">│</text>
-<text x="12" y="206" fill="#64d8ae">└──────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="12" y="224" fill="#45566c">┌─ IB / RoCE bandwidth [logical] 60s 1─┐┌─ Network throughput 60s ─────────────┐</text>
+<text x="12" y="206" fill="#64d8ae">└────────────────────────────────────────────────────── s metric  [ ] devices ─┘</text>
+<text x="12" y="224" fill="#45566c">┌─ IB / RoCE bandwidth [logical] 60s 1─┐┌─ Tensor activity 60s devices 1/3 ────┐</text>
 <text x="12" y="242" fill="#45566c">│</text>
 <text x="30" y="242" fill="#45566c">Gb/s auto | 5s avg</text>
 <text x="363" y="242" fill="#45566c">││</text>
-<text x="390" y="242" fill="#45566c">GB/s auto | 5s avg</text>
+<text x="390" y="242" fill="#45566c">% | 5s avg</text>
 <text x="723" y="242" fill="#45566c">│</text>
 <text x="12" y="260" fill="#45566c">│ 300.0</text>
 <text x="84" y="260" fill="#45566c">┄┄┄┄┄┄┄┄┄</text>
-<text x="165" y="260" fill="#73baff">⣀⣀⣀⠤⠦⠤⠦⣄⣀⣀</text>
-<text x="255" y="260" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄</text>
-<text x="363" y="260" fill="#45566c">││   0.2</text>
-<text x="444" y="260" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
-<text x="561" y="260" fill="#f1ca76">⢀⣀⣀⣀⣀⣀⡠⠤⠤⠤⠤⠤⠤⠔⠒⠒⠒</text>
+<text x="165" y="260" fill="#73baff">⣀⣀⣀⠤⠶⠦⠤⣤⣄</text>
+<text x="246" y="260" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="363" y="260" fill="#45566c">││ 100.0</text>
+<text x="444" y="260" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="723" y="260" fill="#45566c">│</text>
 <text x="12" y="278" fill="#45566c">│</text>
-<text x="84" y="278" fill="#73baff">⠦⣄⣀⣤⣄⡠⠶⠖⠊⠉</text>
-<text x="246" y="278" fill="#73baff">⠉⠓⠢⠶⢄⣀⣤⣄⣀⠴⠦⠒</text>
+<text x="84" y="278" fill="#73baff">⠦⣤⣄⣀⣤⡤⠦⠔⠋⠉</text>
+<text x="246" y="278" fill="#73baff">⠉⠚⠳⠶⢄⣠⣤⣤⣀⠴⠶⠛</text>
 <text x="363" y="278" fill="#45566c">││</text>
-<text x="444" y="278" fill="#f1ca76">⠒⠒⠒⠒⠒⠒⠊⠉⠉⠉⠉⠉⠉⠁</text>
+<text x="444" y="278" fill="#64d8ae">⡀</text>
+<text x="651" y="278" fill="#f19a71">⣀⣀⣀⣤⣤⣤⣤</text>
 <text x="723" y="278" fill="#45566c">│</text>
 <text x="12" y="296" fill="#45566c">│ 150.0</text>
 <text x="84" y="296" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
-<text x="363" y="296" fill="#45566c">││   0.1</text>
-<text x="444" y="296" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="363" y="296" fill="#45566c">││  50.0</text>
+<text x="444" y="296" fill="#f19a71">⠉⠙⠛⠲⠶⢤⣤⣀⣀</text>
+<text x="525" y="296" fill="#64d8ae">⡀</text>
+<text x="534" y="296" fill="#45566c">┄┄┄┄</text>
+<text x="570" y="296" fill="#f19a71">⢀⣀⣀⣤⣤⡲⣶⣝⡻</text>
+<text x="651" y="296" fill="#ca9af4">⠶⠝⠛</text>
+<text x="678" y="296" fill="#64d8ae">⠊⠉⠉</text>
+<text x="705" y="296" fill="#45566c">┄</text>
 <text x="723" y="296" fill="#45566c">│</text>
 <text x="12" y="314" fill="#45566c">│   0.0</text>
 <text x="84" y="314" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="363" y="314" fill="#45566c">││   0.0</text>
-<text x="444" y="314" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
+<text x="444" y="314" fill="#45566c">┄┄┄┄┄┄┄┄</text>
+<text x="516" y="314" fill="#f19a71">⠈⠉⠉⠉⠙⠛⠛</text>
+<text x="579" y="314" fill="#ca9af4">⠛⠛</text>
+<text x="597" y="314" fill="#64d8ae">⠉⠉⠉</text>
+<text x="624" y="314" fill="#45566c">┄┄┄┄┄┄┄┄┄┄</text>
 <text x="723" y="314" fill="#45566c">│</text>
 <text x="12" y="332" fill="#45566c">│</text>
 <text x="84" y="332" fill="#45566c">-60s</text>
@@ -102,10 +110,12 @@
 <text x="12" y="368" fill="#45566c">│</text>
 <text x="30" y="368" fill="#73baff">mlx5_0:1 RX 203.3 TX 218.3</text>
 <text x="363" y="368" fill="#45566c">││</text>
-<text x="390" y="368" fill="#f1ca76">eth-example RX 0.2 TX 0.2</text>
+<text x="390" y="368" fill="#64d8ae">GPU0 51.3%</text>
+<text x="498" y="368" fill="#ca9af4">GPU1 57.0%</text>
+<text x="606" y="368" fill="#f19a71">GPU2 60.9%</text>
 <text x="723" y="368" fill="#45566c">│</text>
-<text x="12" y="386" fill="#45566c">└──────────────────────────────────────┘└──────────────────────────────────────┘</text>
-<text x="12" y="404" fill="#45566c"> Tab focus  Enter expand  PgUp/Dn pages  [] devices  +/- zoom  p RDMA  b NVLink</text>
+<text x="12" y="386" fill="#45566c">└─────────────── p scope  [ ] devices ─┘└────────────── s metric  [ ] devices ─┘</text>
+<text x="12" y="404" fill="#45566c"> Tab/S-Tab focus  Enter expand  PgUp/Dn pages  [] devices  +/- zoom  p RDMA  b </text>
 <text x="12" y="422" fill="#45566c"> space freeze  a defaults  ? help  q quit  |  page 1/3  window 60s</text>
 <text x="12" y="440" fill="#45566c"> ! SYNTHETIC DEMONSTRATION — not hardware measurements</text>
 </g></svg>

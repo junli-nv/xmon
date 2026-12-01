@@ -4,11 +4,12 @@ from xmon.canvas import Canvas
 from xmon.charts import chart
 from xmon.core import metric
 from xmon.dashboard import Dashboard
+from xmon.history import DEFAULT
 
 
 class NetworkPagingTests(unittest.TestCase):
     def dashboard(self, names):
-        d = Dashboard()
+        d = Dashboard((set(DEFAULT) - {"tensor"}) | {"network"})
         rows = []
         for name in names:
             rows.append(metric("netdev", name, "physical_ethernet_up", 1, "bool"))

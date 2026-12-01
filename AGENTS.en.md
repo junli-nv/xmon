@@ -21,7 +21,7 @@ Use synthetic examples. Include provenance links and explicit validation limits.
 Run PYTHONPATH=src python3 -m unittest discover -s tests -v and git diff --check.
 Use junli-nv <junliz@nvidia.com> as the Git commit author.
 
-The default UI is GPU utilization + GPU memory + IB/RoCE + GPU power + OS network + NVLink time plots.
+The default UI is GPU utilization + GPU memory + IB/RoCE + GPU power + Tensor activity + NVLink time plots.
 All fourteen panels, including GPU/VRAM/RDMA and processes, toggle independently.
 Do not regress to a flat metric table or per-row relative sparklines.
 Test small-screen layout, shared axes, units, time windows, gaps and legends.
@@ -29,4 +29,4 @@ Process display is read-only and opt-in; never inspect command-line arguments.
 
 Advanced GPU contract: read [GPU coverage](docs/GPU-COVERAGE.en.md). GPU collection reads profiling counters from an existing DCGM host engine by default. --no-gpu-advanced disables it. Visibility toggles are independent of collection. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all fourteen toggles.
 
-Wide composition: at most six tiles per page. Default GPU utilization/used VRAM/power stay above IB/RoCE, OS network, and NVLink. Additional panels share the third lower-row position through pagination. Keep the GPU row and both network panels when paging. Only Enter explicitly expands. Test keyboard-driven models and rendered frames.
+Wide layouts show at most six panels per page. The default top row is GPU utilization, used VRAM and power. The bottom row is IB/RoCE, Tensor activity and NVLink. Opening a panel fills the active page when there is room and advances to the next page when full. Hiding a panel leaves other pages intact. Use Enter to expand explicitly. Test keyboard-driven models and rendered frames.

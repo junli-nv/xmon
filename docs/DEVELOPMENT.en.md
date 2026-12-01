@@ -35,11 +35,21 @@ Pending: live GPU and HWMP/SWMP workload validation, live DCGM Tensor/NVLink qua
 remote orchestration and long-duration soak/performance acceptance.
 
 UI acceptance additionally covers all fourteen independent visibility toggles,
-GPU/VRAM/RDMA/power defaults, 80x24/120x30/160x48 pagination, plot bounds, fixed
+GPU/VRAM/RDMA/power/Tensor/NVLink defaults, 80x24/120x30/160x48 pagination, plot bounds, fixed
 GPU scales, eight colors, actual time windows, gaps and frozen chart endpoints.
 Synthetic 8-GPU/8-port recordings and terminal-renderer SVG previews are in
 examples/dashboard.jsonl.gz and docs/previews. Processes are opt-in and
 tested for interval CPU, PID reuse, RSS units and memory sorting.
+
+## Keep changes small and focused
+
+- Limit each change to the user request and the work necessary to implement it.
+  Discuss separate features, options, or interactions on their own.
+- Reuse existing code and command entry points. Choose the simplest
+  implementation that fully solves the reported problem.
+- Before committing, check how each change serves the request and remove
+  unrelated additions. For example, the pagination fix places a newly opened
+  panel on the current page when possible. `--panels` only selects which panels to show.
 
 ## Architecture and extension workflow
 
@@ -60,7 +70,7 @@ separate live evidence when hardware is available. Update both language
 versions and version the schema when meaning changes.
 
 UI visibility normally does not change recorded data; optional process
-collection follows its panel by default; explicit --collect processes enables independent background collection. Default GPU/VRAM/RDMA/power/OS network/NVLink
+collection follows its panel by default; explicit --collect processes enables independent background collection. Default GPU/VRAM/RDMA/power/Tensor/NVLink
 plots and all fourteen independent toggles are required. Do not revert to a
 flat metric dump or relative per-row sparklines. Test 8 GPUs/8 ports at
 80x24, 120x40 and 160x48, all panels hidden, pagination, expansion, freeze,
@@ -80,7 +90,7 @@ current priorities and hardware acceptance still required.
 
 Advanced GPU contract: read [GPU coverage](GPU-COVERAGE.en.md). GPU collection reads profiling counters from an existing DCGM host engine by default. --no-gpu-advanced disables it. Visibility toggles are independent of collection. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all fourteen toggles.
 
-Wide composition: at most six tiles per page. Default GPU utilization/used VRAM/power stay above IB/RoCE, OS network, and NVLink. Additional panels share the third lower-row position through pagination. Keep the GPU row and both network panels when paging. Only Enter explicitly expands. Test keyboard-driven models and rendered frames.
+Wide layouts show at most six panels per page. The default top row is GPU utilization, used VRAM and power. The bottom row is IB/RoCE, Tensor activity and NVLink. Opening a panel fills the active page when there is room and advances to the next page when full. Hiding a panel leaves other pages intact. Use Enter to expand explicitly. Test keyboard-driven models and rendered frames.
 
 Initial code `5862446`: [CI](https://github.com/junli-nv/xmon/actions/runs/46154524948) passed Python 3.10/3.12/3.14 and real Chromium. Wheel, synthetic exports and two final headnode samples passed. The six-tile follow-up passed 44 local tests with one browser skip. Live GPU/HWMP/SWMP workload qualification remains pending.
 

@@ -59,10 +59,10 @@ class DashboardTests(unittest.TestCase):
                         found.add(panel)
             self.assertEqual(found, set(expected))
 
-    def test_narrow_screen_keeps_gpu_ib_and_network_on_first_page(self):
+    def test_narrow_screen_keeps_gpu_ib_and_tensor_on_first_page(self):
         d = self.dashboard
         panels, pages, _ = layout(d.enabled, 80, 24)
-        self.assertEqual({p for p, _ in panels}, {"gpu", "rdma", "network"})
+        self.assertEqual({p for p, _ in panels}, {"gpu", "rdma", "tensor"})
         self.assertEqual(pages, 3)
         d.frame(80, 24)
         d.key("PGDN")
@@ -110,7 +110,7 @@ class DashboardTests(unittest.TestCase):
         d.key("M")
         self.assertEqual(d.sort, "memory")
 
-    def test_wide_default_has_three_gpu_charts_above_rdma_and_network(self):
+    def test_wide_default_has_three_gpu_charts_above_rdma_tensor_and_nvlink(self):
         for width, height in ((120, 40), (160, 48)):
             panels, pages, page = layout(DEFAULT, width, height)
             rects = dict(panels)
@@ -118,15 +118,15 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual({rects[p][1] for p in ("gpu", "vram", "power")}, {2})
             self.assertEqual(rects["rdma"][0], 0)
             self.assertEqual(rects["rdma"][2], width//3)
-            self.assertEqual(rects["network"][0], width//3)
+            self.assertEqual(rects["tensor"][0], width//3)
             self.assertEqual(rects["nvlink"][0], width*2//3)
             self.assertGreater(rects["rdma"][1], 2)
             self.assertEqual((pages, page), (1, 0))
-            extra = set(DEFAULT)|{"temperature", "tensor"}
+            extra = set(DEFAULT)|{"temperature", "network"}
             first, total, _ = layout(extra, width, height)
             self.assertEqual({p for p, _ in first}, set(DEFAULT))
             second, _, _ = layout(extra, width, height, page=1)
-            self.assertEqual({p for p, _ in second}, {"temperature", "tensor"})
+            self.assertEqual({p for p, _ in second}, {"temperature", "network"})
             self.assertEqual(total, 2)
 
     def test_nvlink_toggle_splits_ib_without_replacing_gpu_panels(self):
@@ -160,6 +160,64 @@ class DashboardTests(unittest.TestCase):
                     seen.extend(panel for panel, _ in visible)
                 self.assertCountEqual(seen, PANELS.keys())
 
+    def test_reopened_window_stays_on_the_current_page(self):
+        d = self.dashboard
+        d.frame(120, 40)
+        for key in ("e", "n", "n", "e"):
+            d.key(key)
+        first_page = [panel for panel, _ in d.panels()[0]]
+        self.assertEqual(first_page, ["gpu", "vram", "power", "rdma", "nvlink", "tensor"])
+
+        for key in ("c", "m", "d", "n"):
+            d.key(key)
+        second_page = ["cpu", "memory", "disk", "network"]
+        self.assertEqual(d.page, 1)
+        self.assertEqual(d.focus, "network")
+        self.assertIn("Network throughput", d.frame(120, 40).text())
+        self.assertNotIn("Tensor activity", d.frame(120, 40).text())
+        self.assertEqual([panel for panel, _ in d.panels()[0]], second_page)
+
+        d.key("PGUP")
+        self.assertEqual([panel for panel, _ in d.panels()[0]], first_page)
+        d.key("PGDN")
+        d.key("e")
+        self.assertEqual(d.page, 1)
+        self.assertEqual([panel for panel, _ in d.panels()[0]], second_page)
+        d.key("a")
+        self.assertEqual(d.page, 0)
+        self.assertEqual([panel for panel, _ in d.panels()[0]],
+                         ["gpu", "vram", "power", "rdma", "tensor", "nvlink"])
+
+    def test_opening_panel_from_full_page_preserves_another_full_page(self):
+        d = self.dashboard
+        d.frame(120, 40)
+        for key in ("n", "c", "m", "d", "h", "f"):
+            d.key(key)
+        original_second = [panel for panel, _ in d.panels()[0]]
+        d.key("PGUP")
+        d.key("j")
+        self.assertEqual(d.page, 1)
+        self.assertEqual([panel for panel, _ in d.panels()[0]], ["errors"])
+        d.key("PGDN")
+        self.assertEqual([panel for panel, _ in d.panels()[0]], original_second)
+        d.key("j")
+        self.assertEqual(d.page, 1)
+        self.assertEqual([panel for panel, _ in d.panels()[0]], original_second)
+
+    def test_assigned_windows_reflow_with_focus_on_resize(self):
+        d = self.dashboard
+        d.frame(120, 40)
+        for key in ("n", "c", "m", "d"):
+            d.key(key)
+        d.frame(80, 24)
+        self.assertEqual(d.focus, "disk")
+        self.assertIn("Disk I/O", d.frame(80, 24).text())
+        seen = []
+        for page in range(d.panels()[1]):
+            d.page = page
+            seen.extend(panel for panel, _ in d.panels()[0])
+        self.assertCountEqual(seen, d.enabled)
+
     def test_page_down_and_up_show_distinct_charts(self):
         d = self.dashboard
         d.frame(160, 48)
@@ -170,7 +228,7 @@ class DashboardTests(unittest.TestCase):
         d.key("PGUP")
         self.assertEqual({panel for panel, _ in d.panels()[0]}, set(DEFAULT))
         self.assertIn("page 1/2", d.frame(160, 48).text())
-        d.focus = "power"
+        d.focus = "nvlink"
         d.key("ENTER")
         d.key("TAB")
         self.assertEqual(d.expanded, "temperature")
@@ -181,7 +239,7 @@ class DashboardTests(unittest.TestCase):
     def test_ethernet_footer_and_chart_share_rolling_average(self):
         from xmon.core import metric
 
-        dashboard = Dashboard()
+        dashboard = Dashboard((set(DEFAULT) - {"tensor"}) | {"network"})
         names = ("eth0", "eth1", "eth2", "gid-rdma", "physical-rdma", "eth-down", "virtual")
         for tick, rate in ((1, 1e9), (8, 3e9), (9, 5e9)):
             rows = []
@@ -211,7 +269,8 @@ class DashboardTests(unittest.TestCase):
         dashboard.key("n")
         self.assertNotIn("Network throughput", dashboard.frame(120, 40).text())
         dashboard.key("a")
-        self.assertIn("Network throughput", dashboard.frame(120, 40).text())
+        self.assertIn("Tensor activity", dashboard.frame(120, 40).text())
+        self.assertNotIn("Network throughput", dashboard.frame(120, 40).text())
 
     def test_sm_clock_is_an_optional_per_gpu_mhz_chart(self):
         d = self.dashboard

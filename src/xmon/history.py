@@ -24,7 +24,8 @@ PANELS = {
     "errors": ("GPU Xid events", " events", None),
 }
 PRIMARY = ("gpu", "vram", "rdma", "power")
-DEFAULT = (*PRIMARY, "network", "nvlink")
+DEFAULT = ("gpu", "vram", "power", "rdma", "tensor", "nvlink")
+NARROW_DEFAULT = ("gpu", "rdma", "vram", "power", "tensor", "nvlink")
 KEYS = dict(g="gpu", v="vram", i="rdma", c="cpu", m="memory",
             n="network", d="disk", t="top", w="power", h="temperature", f="clock", e="tensor", l="nvlink", j="errors")
 
@@ -244,39 +245,54 @@ class History:
         return sorted(result, key=lambda s: (s["label"], s["direction"]))
 
 
-def layout(enabled, width, height, page=0, expanded=None):
-    active = [p for p in PANELS if p in enabled]
-    if not active:
-        return [], 1, 0
-    if expanded in active:
-        return [(expanded, (0, 2, width, max(1, height-5)))], 1, 0
-    wide = width >= 110
+def page_capacity(width, height, *, first=False):
+    if first and 80 <= width < 110 and height >= 23:
+        return 3  # One full-width chart above two side by side.
+    columns = 3 if width >= 110 else 1
+    rows = min(2 if width >= 110 else 3, max(1, (height - 5) // 9))
+    return rows * columns
+
+
+def panel_groups(enabled, width, height, assigned=None):
+    if assigned is not None:
+        pages = []
+        for group in assigned:
+            start = 0
+            while start < len(group):
+                stop = start + page_capacity(width, height, first=not pages)
+                pages.append(group[start:stop])
+                start = stop
+        return pages or [[]]
+
+    default_order = DEFAULT if width >= 110 else NARROW_DEFAULT
+    active = [panel for panel in dict.fromkeys((*default_order, *PANELS))
+              if panel in enabled]
+    pages = []
+    if (80 <= width < 110 and height >= 23
+            and set(PRIMARY).issubset(enabled) and "tensor" in enabled):
+        pages.append(["gpu", "rdma", "tensor"])
+        active = [panel for panel in active if panel not in pages[0]]
+    capacity = page_capacity(width, height)
+    pages.extend(active[i:i+capacity] for i in range(0, len(active), capacity))
+    return pages or [[]]
+
+
+def layout(enabled, width, height, page=0, expanded=None, *, assigned=None):
     area = max(1, height-5)
-    if not wide and width >= 80 and height >= 23 and set(PRIMARY).issubset(enabled) and "network" in enabled:
-        remaining = set(enabled) - {"gpu", "rdma", "network"}
-        _, extra_pages, _ = layout(remaining, width, height)
-        pages = 1 + extra_pages
-        page %= pages
-        if page:
-            panels, _, _ = layout(remaining, width, height, page-1)
-            return panels, pages, page
-        top, left = area//2, width//2
-        return [("gpu", (0, 2, width, top)),
-                ("rdma", (0, 2+top, left, area-top)),
-                ("network", (left, 2+top, width-left, area-top))], pages, page
-    if wide:
-        priority = ("gpu", "vram", "power", "rdma", "network", "nvlink")
-    else:
-        priority = ("gpu", "rdma", "vram", "cpu", "memory", "network", "disk", "top")
-    active = [panel for panel in priority if panel in enabled] + [
-        panel for panel in active if panel not in priority
-    ]
-    columns = 3 if wide else 1
-    rows = min(2 if wide else 3, max(1, area // 9))
-    capacity = rows * columns
-    pages = (len(active)+capacity-1)//capacity
+    if expanded in enabled:
+        return [(expanded, (0, 2, width, area))], 1, 0
+    groups = panel_groups(enabled, width, height, assigned)
+    pages = len(groups)
     page %= pages
-    chosen = active[page*capacity:(page+1)*capacity]
+    chosen = groups[page]
+    mixed_first = assigned is not None or (set(PRIMARY).issubset(enabled) and "tensor" in enabled)
+    if mixed_first and page == 0 and 80 <= width < 110 and height >= 23 and len(chosen) == 3:
+        top, left = area//2, width//2
+        first, second, third = chosen
+        return [(first, (0, 2, width, top)),
+                (second, (0, 2+top, left, area-top)),
+                (third, (left, 2+top, width-left, area-top))], pages, page
+    columns = 3 if width >= 110 else 1
     row_count = (len(chosen)+columns-1)//columns
     result = []
     for i, panel in enumerate(chosen):

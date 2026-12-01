@@ -46,7 +46,7 @@ for sample in generator():
     combined.update(sample)
 combined.frame(160, 48)
 (target / "default-with-nvlink.svg").write_text(combined.frame(160, 48).svg())
-for key in ("h", "f", "e", "c", "m", "d"):
+for key in ("h", "f", "n", "c", "m", "d"):
     combined.key(key)
 (target / "six-panels.svg").write_text(combined.frame(160, 48).svg())
 

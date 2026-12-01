@@ -10,7 +10,7 @@
 <text x="30" y="80" fill="#45566c">C auto | 5s avg</text>
 <text x="1083" y="80" fill="#64d8ae">│</text>
 <text x="12" y="98" fill="#64d8ae">│</text>
-<text x="21" y="98" fill="#45566c">    80</text>
+<text x="21" y="98" fill="#45566c">  80.0</text>
 <text x="84" y="98" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="1083" y="98" fill="#64d8ae">│</text>
 <text x="12" y="116" fill="#64d8ae">│</text>
@@ -68,7 +68,7 @@
 <text x="12" y="242" fill="#64d8ae">│</text>
 <text x="1083" y="242" fill="#64d8ae">│</text>
 <text x="12" y="260" fill="#64d8ae">│</text>
-<text x="21" y="260" fill="#45566c">    40</text>
+<text x="21" y="260" fill="#45566c">  40.0</text>
 <text x="84" y="260" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="1083" y="260" fill="#64d8ae">│</text>
 <text x="12" y="278" fill="#64d8ae">│</text>
@@ -88,7 +88,7 @@
 <text x="12" y="404" fill="#64d8ae">│</text>
 <text x="1083" y="404" fill="#64d8ae">│</text>
 <text x="12" y="422" fill="#64d8ae">│</text>
-<text x="21" y="422" fill="#45566c">     0</text>
+<text x="21" y="422" fill="#45566c">   0.0</text>
 <text x="84" y="422" fill="#45566c">┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄</text>
 <text x="1083" y="422" fill="#64d8ae">│</text>
 <text x="12" y="440" fill="#64d8ae">│</text>
@@ -108,8 +108,8 @@
 <text x="678" y="476" fill="#f1ca76">GPU6 55.0C</text>
 <text x="786" y="476" fill="#6dd8e3">GPU7 56.0C</text>
 <text x="1083" y="476" fill="#64d8ae">│</text>
-<text x="12" y="494" fill="#64d8ae">└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘</text>
-<text x="12" y="512" fill="#45566c"> Tab focus  Enter expand  PgUp/Dn pages  [] devices  +/- zoom  p RDMA  b NVLink</text>
+<text x="12" y="494" fill="#64d8ae">└─────────────────────────────────────────────────────────────────────────────────────────────────────────── s metric ─┘</text>
+<text x="12" y="512" fill="#45566c"> Tab/S-Tab focus  Enter expand  PgUp/Dn pages  [] devices  +/- zoom  p RDMA  b NVLink</text>
 <text x="12" y="530" fill="#45566c"> space freeze  a defaults  ? help  q quit  |  page 1/1  window 60s</text>
 <text x="12" y="548" fill="#45566c"> ! SYNTHETIC DEMONSTRATION — not hardware measurements</text>
 </g></svg>

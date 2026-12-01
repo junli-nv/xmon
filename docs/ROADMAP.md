@@ -5,7 +5,7 @@
 ## 已实现
 
 - 独立 Python 工具，系统、NVML 基础 GPU、IB/RoCE 与 PFC 采集。
-- 默认 GPU/显存/功耗/IB/普通网络图表，十四类面板独立开关、缩放、分页、冻结和单面板放大。
+- 默认 GPU/显存/功耗/IB/RoCE/Tensor/NVLink 图表，十四类面板独立开关、缩放、分页、冻结和单面板放大。
 - 只读进程表，区间 CPU、RSS、排序与 PID 重用处理。
 - JSONL/gzip 保存与回放，离线 HTML 和 NMON Visualizer JSON 导出。
 - 中文默认文档与英文对应版本，自动测试、模拟回放和终端画布预览。
