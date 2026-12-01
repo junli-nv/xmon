@@ -106,7 +106,7 @@ else:
 
     def test_nvlink_panel_separates_baseline_and_disabled_collection(self):
         for status, message in (("warmup", "Collecting NVLink baseline"),
-                                ("disabled", "try --gpu-advanced")):
+                                ("disabled", "DCGM disabled")):
             d = Dashboard(["nvlink"])
             rows = [metric("gpu", U, f"nvlink_{direction}", None, "B/s", status=status)
                     for direction in ("rx", "tx")]

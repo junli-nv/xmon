@@ -20,13 +20,25 @@ class CollectionCLITests(unittest.TestCase):
         for argv in (["--headless"], ["--collect", "unknown"],
                      ["--collect", "system", "--pid", "1"],
                      ["--collect", "processes", "--pid", "0"],
-                     ["--collect", "system", "--gpu-advanced"]):
+                     ["--collect", "system", "--nvlink-details"]):
             with self.subTest(argv=argv), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 cli.main(argv)
         with patch("xmon.sampler.Sampler", side_effect=AssertionError("hardware")), \
              redirect_stdout(io.StringIO()) as output:
             self.assertEqual(cli.main(["--list-collectors"]), 0)
         self.assertIn("filesystem", output.getvalue())
+
+    def test_live_gpu_collection_enables_dcgm_unless_disabled(self):
+        for options, enabled in (([], True), (["--no-gpu-advanced"], False)):
+            with self.subTest(options=options), \
+                 patch("xmon.sampler.GPU") as gpu, patch("xmon.sampler.DCGM") as dcgm, \
+                 redirect_stdout(io.StringIO()):
+                gpu.return_value.collect.return_value = [], []
+                gpu.return_value.metadata = {}
+                dcgm.return_value.collect_for.return_value = [], []
+                self.assertEqual(cli.main(["--collect", "gpu", "--plain", "--count", "1", *options]), 0)
+                dcgm.return_value.collect_for.assert_called_once()
+                self.assertIs(dcgm.return_value.collect_for.call_args.args[2], enabled)
 
     def test_linux_reads_only_selected_category(self):
         def read_only_stat(path):

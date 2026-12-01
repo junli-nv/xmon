@@ -57,6 +57,7 @@ class NetworkPagingTests(unittest.TestCase):
             if page >= pages:
                 break
         self.assertGreater(pages, 1)
+        self.assertIn("[ ] devices", canvas.text().splitlines()[-1])
         self.assertCountEqual(seen, [name + " RX" for name in names])
 
     def test_every_chart_uses_available_space_for_sixteen_devices(self):

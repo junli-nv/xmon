@@ -22,7 +22,7 @@ class Canvas:
             if 0 <= x+i < self.width:
                 self.cells[y][x+i] = ch, color
 
-    def box(self, rect, title, color=0):
+    def box(self, rect, title, color=0, *, hint=""):
         x, y, width, height = rect
         if width < 3 or height < 3:
             return
@@ -32,6 +32,8 @@ class Canvas:
             self.put(x, row, "│", color)
             self.put(x+width-1, row, "│", color)
         self.put(x+2, y, " " + title + " ", color, width-4)
+        if hint and len(hint) + 2 <= width - 4:
+            self.put(x+width-len(hint)-4, y+height-1, " " + hint + " ", color)
 
     def dot(self, x, y, px, py, color):
         cx, cy = x + px//2, y + py//4

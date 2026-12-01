@@ -61,7 +61,7 @@ mlxconfig 必须明确提供 Default/Current/Next Boot 列才解释当前值。
 - [mlxconfig 当前值](https://networking-docs.nvidia.com/mftswum/4.38.0/mlxconfig-changing-device-configuration-tool)
 - [NMONVisualizer JSON](https://nmonvisualizer.github.io/nmonvisualizer/json.html)
 
-[GPU coverage / 覆盖清单](GPU-COVERAGE.md): DCGM units, explicit profiling, node totals and remaining fields.
+[GPU coverage / 覆盖清单](GPU-COVERAGE.md): DCGM units, profiling options, node totals and remaining fields.
 
 IB/RoCE 曲线对 RX 和 TX 分别取 5 秒滚动平均，以 Gb/s 显示一位小数。图例和纯文本摘要显示对应曲线最后一个点。缩放只改变可见时间范围。缺测处保留断点，图例显示 `-`，恢复后重新计算平均。录制与导出使用原始采样。逻辑端口按链路状态和实报速率排序，高速活跃端口优先；录制保留所有端口。
 

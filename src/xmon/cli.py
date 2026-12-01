@@ -67,9 +67,11 @@ def parser():
     p.add_argument("--headless", action="store_true", help="record without display; requires --save")
     p.add_argument("--nvlink-details", action="store_true",
                    help="collect per-link throughput and error counters even when the detail views are hidden")
-    p.add_argument("--gpu-advanced", action="store_true",
-                   help="enable DCGM profiling for Tensor/FP activity and NVLink fallback (off by default). "
-                        "Requires dcgmi and a running host engine. Can contend with Nsight and other profilers.")
+    p.add_argument("--no-gpu-advanced", action="store_true",
+                   help="disable DCGM profiling for Tensor/FP activity and NVLink fallback. "
+                        "GPU collection uses DCGM by default when dcgmi and the host engine are "
+                        "available. Disable to avoid conflicts with Nsight Systems, Nsight Compute "
+                        "and other GPU profilers.")
     sub = p.add_subparsers(dest="action")
     replay = sub.add_parser("replay", description="Replay a recording without accessing hardware.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -117,7 +119,7 @@ def main(argv=None):
         p.error("--pid requires positive PIDs and the processes collector")
     if args.cgroup and "cgroup" not in selected:
         p.error("--cgroup requires selecting the cgroup collector")
-    if (args.gpu_advanced or args.nvlink_details) and "gpu" not in selected:
+    if args.nvlink_details and "gpu" not in selected:
         p.error("GPU options require selecting the gpu collector")
     try:
         if args.action == "topology":
@@ -150,7 +152,7 @@ def main(argv=None):
             else:
                 from .sampler import Sampler
                 sampler = Sampler(debug=debug, collect=args.collect, cgroup_paths=args.cgroup, process_ids=args.pid)
-                sampler.gpu_advanced = args.gpu_advanced
+                sampler.gpu_advanced = "gpu" in selected and not args.no_gpu_advanced
                 stack.callback(sampler.close)
                 def collect():
                     sampler.processes_enabled = display.wants_processes

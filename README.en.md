@@ -72,7 +72,7 @@ All charts derive device capacity from panel space and legend length, without fi
 | t | Process table | Off |
 | j | GPU Xid / ECC errors | Off |
 
-Use `Tab` to focus a GPU panel and `s` to cycle through its metrics. For NVLink, `b` cycles node, GPU, per-link throughput and per-link RX errors. To record link details while viewing other panels, use `--nvlink-details --save run.jsonl.gz`.
+Use `Tab` to focus a GPU panel and `s` to cycle through its metrics. For NVLink, `b` cycles node, GPU, per-link throughput and per-link RX errors. Each panel shows its shortcuts along its bottom border, including `s metric` for Tensor, `b view` for NVLink, and `p scope` for IB/RoCE. `[ ] devices` appears when the chart has multiple device pages. To record link details while viewing other panels, use `--nvlink-details --save run.jsonl.gz`.
 
 Tab selects a panel; Enter expands/restores it. PgUp/PgDn changes dashboard
 page when all enabled panels do not fit. At 80x24, GPU utilization and RDMA
@@ -128,7 +128,7 @@ larger runs can use streaming replay or NMON JSON export.
 ## Version 0.1 boundaries
 
 This is a first release, not hardware certification for every NIC/GPU.
-NVML and opt-in DCGM metrics are implemented; see [GPU coverage](docs/GPU-COVERAGE.en.md).
+NVML and DCGM metrics are implemented; see [GPU coverage](docs/GPU-COVERAGE.en.md).
 MIG-instance telemetry, remote orchestration and rail/plane
 assignment from site cabling are not implemented.
 A split-PF layout does not by itself prove SWMP; ambiguous mode is `unknown`.
@@ -146,15 +146,18 @@ VRAM plots used GiB, with used/total and percentage in the legend. Total capacit
 is a reference ceiling, not another trace. Power and core temperature use NVML.
 
 ```bash
-./xmon --gpu-advanced --panels tensor
-./xmon --gpu-advanced --panels gpu,vram,power,temperature,tensor,nvlink
-./xmon --gpu-advanced --save run.jsonl.gz
+./xmon --panels tensor
+./xmon --panels gpu,vram,power,temperature,tensor,nvlink
+./xmon --no-gpu-advanced
 ```
 
-`--gpu-advanced` explicitly opts in to DCGM profiling counters. It requires an
-existing dcgmi, available host engine, permissions and supported hardware.
-It can contend with other profilers and is off by default. Opening a panel
-does not implicitly activate profiling. xmon never starts an engine or workload. The `l` panel can use NVML NVLink counters immediately after the first sample establishes a baseline. DCGM remains the opt-in fallback and the source of Tensor/FP activity.
+GPU collection enables DCGM profiling by default when supported. It needs
+`dcgmi`, an existing host engine and permission to read its counters.
+Profiling can contend with **Nsight Systems, Nsight Compute** and other tools
+using the same GPU hardware counters. Start xmon with `--no-gpu-advanced`
+while profiling to keep regular NVML monitoring and disable xmon's DCGM
+collection. The `l` panel uses NVML NVLink counters after a baseline sample.
+DCGM provides Tensor/FP activity and fallback for unavailable NVLink data.
 Disabled, warmup, unsupported and stale data remain missing; GPU busy is never
 used as a substitute for Tensor activity.
 

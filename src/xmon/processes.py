@@ -84,7 +84,7 @@ class Processes:
 
 def process_panel(canvas, rect, sample, sort="cpu", offset=0, focus=False):
     x, y, width, height = rect
-    canvas.box(rect, "Processes | C CPU / M memory", 1 if focus else 8)
+    canvas.box(rect, "Processes", 1 if focus else 8, hint="C CPU  M RSS  ↑↓ scroll")
     rows = sample.get("processes")
     if rows is None:
         canvas.put(x+2, y+2, "Not collected in this sample; enable t for live collection.", limit=max(0, width-4))
@@ -98,7 +98,7 @@ def process_panel(canvas, rect, sample, sort="cpu", offset=0, focus=False):
         cpu = "-" if row["cpu_pct"] is None else f"{row['cpu_pct']:.1f}"
         text = f"{row['pid']:7d} {row['user'][:10]:10} {cpu:>7} {row['rss_bytes']/1024**2:9.1f}  {row['name']}"
         canvas.put(x+2, i, text, 0, max(0, width-4))
-    canvas.put(x+2, y+height-2, f"{len(rows)} processes | 100% CPU = one core | arrows scroll", 8, max(0, width-4))
+    canvas.put(x+2, y+height-2, f"{len(rows)} processes | 100% CPU = one core", 8, max(0, width-4))
 
 
 def process_metrics(rows):

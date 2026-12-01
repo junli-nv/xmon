@@ -35,7 +35,7 @@ Keep site captures, host identities, configurations and credentials private.
 
 ## P2: extensions
 
-- [x] Opt-in DCGM Tensor/FP activity, NVLink throughput and node/per-GPU views (fixtures).
+- [x] DCGM Tensor/FP activity, NVLink throughput and node/per-GPU views (fixtures).
 - [x] Per-link NVLink throughput and error counters, session Xid events, and GPU metric subviews.
 - [ ] Reproduce and root-cause the intermittent native segmentation fault in longer runs.
 - [ ] Live advanced GPU qualification, MIG instances and additional GPU vendors.

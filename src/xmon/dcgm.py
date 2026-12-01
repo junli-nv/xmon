@@ -1,4 +1,4 @@
-"""Opt-in DCGM profiling streams; never starts an engine or workload."""
+"""DCGM profiling streams that attach to an existing host engine."""
 import math
 import os
 import re

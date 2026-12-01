@@ -21,8 +21,10 @@ EXAMPLES = {
   # 4. Keep a recording while watching the GPU/RDMA dashboard.
   #    The top panel shows a read-only process table.
   xmon --panels gpu,vram,rdma,top --save gpu-run.jsonl.gz
-  #    Tensor activity stays N/A until DCGM profiling is enabled.
-  xmon --gpu-advanced --panels tensor
+  #    Tensor activity uses the default DCGM profiling collection.
+  xmon --panels tensor
+  #    Leave GPU hardware counters for Nsight Systems or Nsight Compute.
+  xmon --no-gpu-advanced
 
   # 5. Choose extra background collectors when investigating a problem.
   #    First list available groups:

@@ -16,9 +16,9 @@ coverage, not GB300 hardware certification. The headnode has no GPU driver.
 | gpu_utilization | gpu_busy, %; g panel | Implemented |
 | mem_copy_utilization | memory_busy, %, not capacity percentage | Implemented |
 | fb_total / free / used | NVML, B; v panel plots used GiB | Implemented |
-| Total Tensor activity | DCGM 1004 tensor_active, %; e panel | Explicit advanced mode |
-| tensor_imma_active / tensor_hmma_active | DCGM 1013 / 1014, % | Explicit advanced mode |
-| fp64_active / fp32_active | DCGM 1006 / 1007, % | Explicit advanced mode |
+| Total Tensor activity | DCGM 1004 tensor_active, %; e panel | Advanced collection by default |
+| tensor_imma_active / tensor_hmma_active | DCGM 1013 / 1014, % | Advanced collection by default |
+| fp64_active / fp32_active | DCGM 1006 / 1007, % | Advanced collection by default |
 | NVLink bandwidth | NVML 141 / 140 raw aggregate counter deltas with optional DCGM 1011 / 1012 fallback | Collected by default; l panel |
 | Legacy NVLink total fields | Explicit payload and raw RX/TX counters and rates with separate names | Use `--nvlink-details` |
 | NVLink error counters | NVML per-link counters; complete per-GPU sums per error type; `b` plots per-link RX errors | Verified on HGX B300 |
@@ -35,7 +35,8 @@ Discovery maps full GPU UUIDs, never assumes DCGM IDs equal NVML indices.
 Activity fractions become percent; NVLink 1011/1012 already report B/s and
 must not be differentiated again. N/A cannot identify the exact cause
 (permission, warmup or unsupported). Samples expire after three seconds.
-Profiling is off by default; visibility toggles are not collection consent.
+GPU collection enables profiling by default. Use `--no-gpu-advanced` to disable it.
+Panel visibility is independent of the collection setting.
 
 Per-GPU values and separate node RX/TX totals are recorded. Missing devices or
 failed enumeration make affected totals null; disappearing GPUs cannot silently

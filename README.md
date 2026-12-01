@@ -55,7 +55,7 @@ IB/RoCE 用 Gb/s。RX 实线、TX 虚线，共用刻度便于比较。
 | t | 进程表 | 关闭 |
 | j | GPU Xid / ECC 错误 | 关闭 |
 
-`Tab` 选中 GPU 面板，再按 `s` 在该面板的细分指标间切换。NVLink 用 `b` 轮换整机、逐卡、逐链路带宽和逐链路 RX 错误。若需在其他面板打开时仍录制链路明细，启动时加 `--nvlink-details --save run.jsonl.gz`。
+`Tab` 选中 GPU 面板，再按 `s` 在该面板的细分指标间切换。NVLink 用 `b` 轮换整机、逐卡、逐链路带宽和逐链路 RX 错误。面板底边会标出专用按键，例如 Tensor 的 `s metric`、NVLink 的 `b view`、IB/RoCE 的 `p scope`。设备需要翻页时会显示 `[ ] devices`。若需在其他面板打开时仍录制链路明细，启动时加 `--nvlink-details --save run.jsonl.gz`。
 
 所有面板都可以再次按同一个键隐藏。`Tab` 选中面板，`Enter` 放大/还原，
 `PgUp/PgDn` 翻仪表盘页，`[`/`]` 翻设备页。
@@ -102,14 +102,16 @@ GPU/HWMP/SWMP 夹具测试不等于所有实际硬件均已认证，验收范围
 功耗和核心温度直接来自 NVML，各 GPU 分别显示。
 
 ```bash
-./xmon --gpu-advanced --panels tensor
-./xmon --gpu-advanced --panels gpu,vram,power,temperature,tensor,nvlink
-./xmon --gpu-advanced --save run.jsonl.gz
+./xmon --panels tensor
+./xmon --panels gpu,vram,power,temperature,tensor,nvlink
+./xmon --no-gpu-advanced
 ```
 
-`--gpu-advanced` 明确启用可选 DCGM 性能计数器，需要已有 dcgmi 与可用的
-host engine、相应权限和硬件支持；可能与其他 profiler 争用，默认不开启。
-xmon 不启动 host engine 或测试负载。按 `l` 可直接查看 NVML 提供的 NVLink 速率，首个样本用于建立基线。Tensor/FP 和 NVML 缺字段时的 DCGM 回退需显式使用 `--gpu-advanced`。
+采集 GPU 时默认启用 DCGM 性能计数器，需要已有 `dcgmi`、可用的 host engine、
+相应权限和硬件支持。它可能与 **Nsight Systems、Nsight Compute** 或其他使用
+同一组硬件计数器的 profiler 冲突。运行这些工具时可以用 `--no-gpu-advanced`
+关闭 xmon 的 DCGM 采集，保留常规 NVML 监控。按 `l` 可查看 NVML 提供的
+NVLink 速率，首个样本用于建立基线。DCGM 用于 Tensor/FP 和 NVLink 缺测时的回退。
 未启用、预热、不可用、过期均保留缺测，不拿 GPU busy 代替 Tensor 活跃率。
 
 NVLink 默认节点汇总，`b` 切换逐 GPU；RX 实线、TX 虚线，吞吐统一用 Gb/s（吉比特每秒）。纵轴和图例使用普通十进制数字，例如 50,000.0。

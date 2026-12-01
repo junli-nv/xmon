@@ -78,7 +78,7 @@ performance accepted. Never mark unfinished acceptance complete. Keep site
 captures private and publish only synthetic examples. See ROADMAP.en.md for
 current priorities and hardware acceptance still required.
 
-Advanced GPU contract: read [GPU coverage](GPU-COVERAGE.en.md). DCGM profiling requires explicit --gpu-advanced; never enable it through visibility toggles. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all fourteen toggles.
+Advanced GPU contract: read [GPU coverage](GPU-COVERAGE.en.md). GPU collection reads profiling counters from an existing DCGM host engine by default. --no-gpu-advanced disables it. Visibility toggles are independent of collection. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all fourteen toggles.
 
 Wide composition: at most six tiles per page. Default GPU utilization/used VRAM/power stay above IB/RoCE, OS network, and NVLink. Additional panels share the third lower-row position through pagination. Keep the GPU row and both network panels when paging. Only Enter explicitly expands. Test keyboard-driven models and rendered frames.
 

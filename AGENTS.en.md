@@ -6,7 +6,7 @@ Use Bash. Keep runtime dependencies optional or standard-library only.
 Do not couple collection to BCM, inventory, nodetools, a database or a service.
 Read docs/METRICS.md before modifying collectors.
 All default collection is read-only: no MST startup, configuration changes,
-counter resets, generated traffic, process termination or profiler activation.
+counter resets, generated traffic, process termination or launches of profiler workloads.
 Separate collectors, rate calculations, recording, UI and exporters.
 The UI and recording consume the same snapshot. Use monotonic time for rates.
 Keep exact integer cumulative counters; distinguish reset, warmup, missing and zero.
@@ -27,6 +27,6 @@ Do not regress to a flat metric table or per-row relative sparklines.
 Test small-screen layout, shared axes, units, time windows, gaps and legends.
 Process display is read-only and opt-in; never inspect command-line arguments.
 
-Advanced GPU contract: read [GPU coverage](docs/GPU-COVERAGE.en.md). DCGM profiling requires explicit --gpu-advanced; never enable it through visibility toggles. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all fourteen toggles.
+Advanced GPU contract: read [GPU coverage](docs/GPU-COVERAGE.en.md). GPU collection reads profiling counters from an existing DCGM host engine by default. --no-gpu-advanced disables it. Visibility toggles are independent of collection. Test per-GPU identity, separate TX/RX totals, missing inventory, stale data, owned-process cleanup and all fourteen toggles.
 
 Wide composition: at most six tiles per page. Default GPU utilization/used VRAM/power stay above IB/RoCE, OS network, and NVLink. Additional panels share the third lower-row position through pagination. Keep the GPU row and both network panels when paging. Only Enter explicitly expands. Test keyboard-driven models and rendered frames.

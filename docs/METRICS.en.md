@@ -65,7 +65,7 @@ warmup and PID reuse are missing values. Charts convert VRAM to GiB, RDMA to
 Gb/s, OS networking to GB/s and disk throughput to MiB/s. Native metric
 units and values remain unchanged.
 
-[GPU coverage / 覆盖清单](GPU-COVERAGE.en.md): DCGM units, explicit profiling, node totals and remaining fields.
+[GPU coverage / 覆盖清单](GPU-COVERAGE.en.md): DCGM units, profiling options, node totals and remaining fields.
 
 IB/RoCE curves show separate five-second rolling averages for RX and TX in Gb/s. Legends and plain summaries show the final point of each curve to one decimal place. Zoom changes the visible time span. Missing samples leave a gap and show `-` in the legend. Averaging starts fresh after a gap. Recordings and exports use the original samples. The logical view prioritizes active ports by reported link speed. Recordings retain all ports.
 

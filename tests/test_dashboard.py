@@ -3,7 +3,7 @@ import unittest
 from demo_data import demo_samples
 from xmon.canvas import Canvas
 from xmon.dashboard import Dashboard
-from xmon.history import DEFAULT, KEYS, PANELS, layout
+from xmon.history import DEFAULT, KEYS, METRIC_VIEWS, PANELS, layout
 
 
 class DashboardTests(unittest.TestCase):
@@ -39,6 +39,25 @@ class DashboardTests(unittest.TestCase):
             d.key(key)
         self.assertFalse(d.enabled)
         self.assertIn("All panels hidden", d.frame().text())
+
+    def test_panel_shortcuts_appear_inside_their_own_borders(self):
+        d = self.dashboard
+        d.enabled = set(PANELS)
+        expected = {panel: "s metric" for panel in METRIC_VIEWS}
+        expected.update(rdma="p scope", nvlink="b view", top="↑↓ scroll")
+        for width, height in ((80, 24), (120, 30)):
+            d.frame(width, height)
+            found = set()
+            for page in range(d.panels()[1]):
+                d.page = page
+                canvas = d.frame(width, height).text().splitlines()
+                for panel, (x, y, w, h) in d.panels()[0]:
+                    if panel in expected:
+                        border = canvas[y+h-1][x:x+w]
+                        self.assertIn(expected[panel], border)
+                        self.assertTrue(border.startswith("└") and border.endswith("┘"))
+                        found.add(panel)
+            self.assertEqual(found, set(expected))
 
     def test_narrow_screen_keeps_gpu_ib_and_network_on_first_page(self):
         d = self.dashboard

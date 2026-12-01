@@ -1,6 +1,6 @@
 """Readable chart panels with a shared scale for comparable devices."""
 import math
-from .history import DEFAULT_WINDOW, DETAIL_SPECS, GPU_VIEWS, PANELS, TREND_AVERAGE_SECONDS, is_count_view
+from .history import DEFAULT_WINDOW, DETAIL_SPECS, GPU_VIEWS, METRIC_VIEWS, PANELS, TREND_AVERAGE_SECONDS, is_count_view
 
 
 def nice(value):
@@ -78,7 +78,12 @@ def chart(canvas, panel, rect, history, window=DEFAULT_WINDOW, end=None, device_
     if pages > 1:
         page_label = f"{device_page+1}/{pages}"
         suffix += f" devices {page_label}" if len(title + suffix + page_label) + 9 <= width - 4 else f" {page_label}"
-    canvas.box(rect, title + suffix, 1 if focus else 8)
+    hint = "s metric" if panel in METRIC_VIEWS else {"rdma": "p scope", "nvlink": "b view"}.get(panel, "")
+    if pages > 1:
+        with_devices = (hint + "  [ ] devices").strip()
+        if len(with_devices) + 2 <= width - 4:
+            hint = with_devices
+    canvas.box(rect, title + suffix, 1 if focus else 8, hint=hint)
     if width < 24 or height < 7:
         canvas.put(x+2, y+2, "Enlarge terminal / Enter", limit=width-4)
         return pages
@@ -124,7 +129,7 @@ def chart(canvas, panel, rect, history, window=DEFAULT_WINDOW, end=None, device_
             if states == {"warmup"}:
                 message = "Collecting NVLink baseline..."
             elif states == {"disabled"}:
-                message = "NVML unavailable; try --gpu-advanced"
+                message = "NVML unavailable | DCGM disabled"
         canvas.put(px+1, py+max(0, ph//2), message, 0, pw-2)
     if any(s["direction"] for s in plotted) and len(unit_label) + 26 <= width:
         style = "R solid / W dashed" if panel == "disk" else "RX solid / TX dashed"
