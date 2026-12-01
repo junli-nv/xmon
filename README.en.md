@@ -146,6 +146,7 @@ VRAM plots used GiB, with used/total and percentage in the legend. Total capacit
 is a reference ceiling, not another trace. Power and core temperature use NVML.
 
 ```bash
+./xmon --gpu-advanced --panels tensor
 ./xmon --gpu-advanced --panels gpu,vram,power,temperature,tensor,nvlink
 ./xmon --gpu-advanced --save run.jsonl.gz
 ```

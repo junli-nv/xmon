@@ -68,7 +68,8 @@ def parser():
     p.add_argument("--nvlink-details", action="store_true",
                    help="collect per-link throughput and error counters even when the detail views are hidden")
     p.add_argument("--gpu-advanced", action="store_true",
-                   help="opt in to DCGM Tensor/NVLink profiling; requires existing host engine")
+                   help="enable DCGM profiling for Tensor/FP activity and NVLink fallback (off by default). "
+                        "Requires dcgmi and a running host engine. Can contend with Nsight and other profilers.")
     sub = p.add_subparsers(dest="action")
     replay = sub.add_parser("replay", description="Replay a recording without accessing hardware.",
         formatter_class=argparse.RawDescriptionHelpFormatter,

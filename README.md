@@ -102,6 +102,7 @@ GPU/HWMP/SWMP 夹具测试不等于所有实际硬件均已认证，验收范围
 功耗和核心温度直接来自 NVML，各 GPU 分别显示。
 
 ```bash
+./xmon --gpu-advanced --panels tensor
 ./xmon --gpu-advanced --panels gpu,vram,power,temperature,tensor,nvlink
 ./xmon --gpu-advanced --save run.jsonl.gz
 ```
